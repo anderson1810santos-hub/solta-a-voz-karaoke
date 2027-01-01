@@ -75,31 +75,33 @@ class Pontuador {
     return this.recente.length ? this.recente.reduce((a, b) => a + b, 0) / this.recente.length : 0;
   }
 
+  // É brincadeira, não concurso: quem canta a música toda já passa de 60; afinação e energia levam até 100.
+  // Quem fica calado continua com nota baixa, porque tudo depende da participação.
   resultado() {
     if (!this.total) return { nota: 0, participacao: 0, afinacao: 0, energia: 0 };
     let part;
     if (this.versos.size >= 4) {
       let cantados = 0;
       for (const v of this.versos.values()) if (v >= 4) cantados++;
-      part = limitar(cantados / this.versos.size / 0.9);
+      part = limitar(cantados / this.versos.size / 0.75);
     } else {
-      // Em uma música comum há voz em cerca de 40% do tempo.
-      part = limitar(this.voz / this.total / 0.4);
+      // Entre introdução, respiros e solos, quem canta tudo tem voz em cerca de 30% do tempo.
+      part = limitar(this.voz / this.total / 0.3);
     }
-    const firmeza = this.pares ? limitar((this.firmes / this.pares - 0.45) / 0.45) : 0;
-    const centro = this.notas ? limitar(Math.hypot(this.cos, this.sen) / this.notas / 0.45) : 0;
+    const firmeza = this.pares ? limitar((this.firmes / this.pares - 0.2) / 0.5) : 0;
+    const centro = this.notas ? limitar(Math.hypot(this.cos, this.sen) / this.notas / 0.25) : 0;
     // Pouca voz não rende afinação cheia.
     const confianca = limitar(part / 0.5);
-    const afin = (0.6 * firmeza + 0.4 * centro) * confianca;
+    const afin = (0.75 * firmeza + 0.25 * centro) * confianca;
     let ener = 0;
     if (this.voz) {
       const m = this.somaDb / this.voz;
       const desvio = Math.sqrt(Math.max(0, this.somaDb2 / this.voz - m * m));
-      ener = (0.7 * limitar((m + 46) / 22) + 0.3 * limitar(desvio / 5)) * confianca;
+      ener = (0.7 * limitar((m + 50) / 20) + 0.3 * limitar(desvio / 5)) * confianca;
     }
     const pct = (v) => Math.round(v * 100);
     return {
-      nota: pct(0.4 * part + 0.4 * afin + 0.2 * ener),
+      nota: pct(0.6 * part + 0.25 * afin + 0.15 * ener),
       participacao: pct(part), afinacao: pct(afin), energia: pct(ener),
     };
   }

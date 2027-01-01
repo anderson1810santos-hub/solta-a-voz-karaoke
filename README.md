@@ -12,8 +12,7 @@ Sem vídeo disponível, a música abre só com a letra. A busca também encontra
 
 ## Sem propaganda
 
-- **YouTube Premium**: entre na sua conta em youtube.com no mesmo navegador e permita os cookies do YouTube.
-- **Sem anúncio**: a música toca dentro do karaokê. Quem assina o YouTube Premium e está com a conta aberta no navegador não deve ver anúncio. Se aparecer, libere os cookies de terceiros para este site nas configurações do navegador.
+A música toca dentro do karaokê. Quem assina o YouTube Premium e está com a conta aberta no navegador não deve ver anúncio. Se aparecer, libere os cookies de terceiros para este site nas configurações do navegador.
 
 ## Compartilhar
 
@@ -21,9 +20,9 @@ Envie o endereço do site, ou `?musica=1001` no fim dele para abrir direto uma m
 
 ## Como a nota é calculada
 
-- **Participação (40%)**: quanto você cantou durante a música.
-- **Afinação (40%)**: firmeza das notas e proximidade dos semitons.
-- **Energia (20%)**: volume e variação da voz.
+- **Participação (60%)**: quanto você cantou durante a música. Quem canta tudo já passa de 60.
+- **Afinação (25%)**: firmeza das notas e proximidade dos semitons.
+- **Energia (15%)**: volume e variação da voz.
 
 O YouTube não fornece a melodia original, então a nota não compara você com o cantor. Use fone de ouvido para o microfone não captar a música. O áudio não é gravado nem enviado.
 
