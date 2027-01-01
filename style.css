@@ -100,6 +100,9 @@ footer { margin-top: 48px; color: var(--fosco); font-size: .9rem; max-width: 70c
 .painel { margin-top: 16px; }
 .camera { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
 .comando { font: 400 clamp(1.5rem, 2.6vw, 2.4rem)/1.05 Bungee, Impact, sans-serif; color: var(--papel); text-transform: uppercase; transform-origin: left center; min-height: 2.1em; display: flex; align-items: center; }
+.camera .cam-erro { display: none; }
+.camera.falhou > * { display: none; }
+.camera.falhou .cam-erro { display: grid; gap: 12px; grid-column: 1 / -1; justify-items: start; padding: 16px; border: 2px solid var(--luz); border-radius: 8px; background: var(--noite); }
 .comando.festa { color: var(--luz); }
 .camera video { display: block; height: clamp(130px, 25vh, 240px); aspect-ratio: 4/3; object-fit: cover; border: 3px solid var(--luz); border-radius: 8px; background: #000; transform: scaleX(-1); }
 .camera > div { display: grid; gap: 8px; }

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -84,6 +84,10 @@
   <div id="cena" class="cena">
     <div id="tela" class="tela"><div id="player"></div></div>
   <div id="camera" class="camera" hidden>
+    <div class="cam-erro" role="alert">
+      <p id="cam-motivo"></p>
+      <button id="cam-tentar" class="principal" type="button">Ligar câmera</button>
+    </div>
     <video id="espelho" muted playsinline aria-label="Imagem de quem está cantando"></video>
     <div>
       <p id="comando" class="comando" aria-live="off"></p>
@@ -110,7 +114,7 @@
       <button id="iniciar" class="principal" type="submit">Começar a cantar</button>
     </form>
     <div id="ytm" class="ytm">
-      <p><b>Assina o YouTube Music?</b> Toque por l&aacute;, sem propaganda, e acompanhe a letra e a nota por aqui.</p>
+      <p><b>Aparece an&uacute;ncio e voc&ecirc; assina?</b> Com YouTube Premium, entre na sua conta no youtube.com neste navegador e permita cookies de terceiros para este site (no Chrome, &iacute;cone de olho na barra de endere&ccedil;o). Com YouTube Music Premium, use o bot&atilde;o: a m&uacute;sica toca na sua conta, em outra aba, e a letra e a nota ficam aqui.</p>
       <button id="ytm-abrir" type="button">Cantar com o YouTube Music</button>
     </div>
     <p class="dica">Com fone de ouvido a nota fica mais justa: o microfone ouve só você, sem a música.</p>
@@ -154,11 +158,11 @@
   </div>
 </dialog>
 
-<script src="songs.js?v=8"></script>
-<script src="score.js?v=8"></script>
-<script src="letra.js?v=8"></script>
-<script src="camera.js?v=8"></script>
-<script src="app.js?v=8"></script>
-<script src="extras.js?v=8"></script>
+<script src="songs.js?v=9"></script>
+<script src="score.js?v=9"></script>
+<script src="letra.js?v=9"></script>
+<script src="camera.js?v=9"></script>
+<script src="app.js?v=9"></script>
+<script src="extras.js?v=9"></script>
 </body>
 </html>

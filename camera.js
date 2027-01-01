@@ -27,9 +27,28 @@ class Empolgacao {
   nota() { return Math.round(100 * limitar(this.soma / Math.max(1, this.total) / 0.5)); }
 }
 
-async function ligarCamera(s) {
+async function pedirCamera() {
   try {
-    const fluxo = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" } });
+    return await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" } });
+  } catch (e) {
+    if (e.name === "NotAllowedError" || e.name === "NotFoundError") throw e;
+    return navigator.mediaDevices.getUserMedia({ video: true }); // algumas câmeras recusam o tamanho pedido
+  }
+}
+
+async function motivoCamera(e) {
+  if (e.name === "NotFoundError") return "Não achei nenhuma câmera neste aparelho.";
+  if (e.name !== "NotAllowedError") return "A câmera não abriu. Feche outros programas que usam câmera (Zoom, Teams, WhatsApp) e tente de novo.";
+  const estado = await navigator.permissions?.query({ name: "camera" }).then((p) => p.state, () => "");
+  return estado === "prompt" ? "O pedido da câmera foi fechado. Toque no botão e escolha Permitir."
+    : "A câmera está bloqueada para este site. Clique no ícone à esquerda do endereço, ligue a Câmera e toque no botão.";
+}
+
+async function ligarCamera(s) {
+  $("camera").classList.remove("falhou");
+  s.semCamera = false;
+  try {
+    const fluxo = await pedirCamera();
     if (show !== s) { fluxo.getTracks().forEach((t) => t.stop()); return; }
     s.camera = fluxo;
     s.empolgacao = new Empolgacao();
@@ -45,8 +64,13 @@ async function ligarCamera(s) {
     }, 100);
     mandar(s);
     s.ordens = setInterval(() => mandar(s), 4000);
-  } catch {
-    if (show === s) s.semCamera = true;
+  } catch (e) {
+    const motivo = await motivoCamera(e);
+    if (show !== s) return;
+    s.semCamera = true;
+    $("cam-motivo").textContent = motivo;
+    $("camera").classList.add("falhou");
+    $("camera").hidden = false;
   }
 }
 
@@ -68,4 +92,13 @@ function desligarCamera(s) {
   $("espelho").srcObject = null;
   $("agito").style.transform = "";
   $("camera").hidden = true;
+  $("camera").classList.remove("falhou");
 }
+
+document.getElementById("cam-tentar").onclick = async () => {
+  const s = show, b = $("cam-tentar");
+  if (!s || s.camera) return;
+  b.disabled = true;
+  await ligarCamera(s);
+  b.disabled = false;
+};
