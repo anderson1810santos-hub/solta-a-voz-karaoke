@@ -85,17 +85,24 @@ function lerLrc(texto) {
 
 async function acharLetra(m) {
   if (m.letra) return m.letra;
+  const certa = SINCRONIA[m.codigo]?.[0]; // letra já conferida com o vídeo
+  if (certa) {
+    try {
+      const x = await fetch("https://lrclib.net/api/get/" + certa, { signal: AbortSignal.timeout(12000) });
+      if (x.ok) return converterLetra(await x.json());
+    } catch { /* cai na busca comum */ }
+  }
   let r = await buscarLrclib({ track_name: m.titulo, artist_name: m.artista.split(" & ")[0] });
   if (!r.length) r = await buscarLrclib({ q: m.titulo + " " + m.artista });
   const alvo = normal(m.titulo);
   r = r.filter((x) => !x.instrumental && (x.syncedLyrics || x.plainLyrics) && normal(x.trackName).includes(alvo));
-  r.sort((a, b) => !!b.syncedLyrics - !!a.syncedLyrics || (normal(b.trackName) === alvo) - (normal(a.trackName) === alvo));
+  r.sort((a, b) => (b.id === certa) - (a.id === certa) || !!b.syncedLyrics - !!a.syncedLyrics || (normal(b.trackName) === alvo) - (normal(a.trackName) === alvo));
   return r[0] ? converterLetra(r[0]) : null;
 }
 function converterLetra(x) {
   const versos = x.syncedLyrics ? lerLrc(x.syncedLyrics) : [];
   return versos.length
-    ? { versos, duracao: x.duration || 0, marcada: true }
+    ? { id: x.id, versos, duracao: x.duration || 0, marcada: true }
     : { versos: (x.plainLyrics || "").split("\n").map((texto) => ({ em: 0, texto })), duracao: x.duration || 210, marcada: false };
 }
 
@@ -257,7 +264,7 @@ async function tocarVideo(s) {
   let YT;
   try { YT = await carregarYoutube(); } catch { if (show === s) semVideo(s); return; }
   if (show !== s) return;
-  s.ajuste = guardado.ler("ajustes", {})[chaveAjuste(s)] || 0;
+  s.ajuste = guardado.ler("ajustes2", {})[chaveAjuste(s)] || 0;
   s.video = new YT.Player("player", {
     videoId: s.m.videos[0],
     // Este endereco reconhece a conta conectada; o "nocookie" mostraria anuncio ate para quem e Premium.
@@ -276,17 +283,17 @@ async function tocarVideo(s) {
         if (show !== s) return;
         s.tocando = false;
         const proximo = s.m.videos[++s.tentativa];
-        if (proximo) { s.ajuste = guardado.ler("ajustes", {})[proximo] || 0; $("frase").textContent = "Esse vídeo saiu do ar. Trocando pelo reserva..."; s.video.loadVideoById(proximo); }
+        if (proximo) { s.ajuste = guardado.ler("ajustes2", {})[proximo] || 0; $("frase").textContent = "Esse vídeo saiu do ar. Trocando pelo reserva..."; s.video.loadVideoById(proximo); }
         else semVideo(s);
       },
     },
   });
 }
-// Cada vídeo tem a sua abertura: o acerto da letra fica guardado por vídeo, neste aparelho.
+// Cada vídeo tem a sua abertura: o acerto feito à mão soma com o de sincronia.js e fica guardado por vídeo, neste aparelho.
 const chaveAjuste = (s) => s.m.videos[s.tentativa];
 function acertarLetra(s, ajuste) {
   s.ajuste = ajuste;
-  guardado.gravar("ajustes", { ...guardado.ler("ajustes", {}), [chaveAjuste(s)]: Math.round(ajuste * 10) / 10 });
+  guardado.gravar("ajustes2", { ...guardado.ler("ajustes2", {}), [chaveAjuste(s)]: Math.round(ajuste * 10) / 10 });
 }
 function semVideo(s) {
   $("frase").textContent = "Vídeo indisponível. Vamos só com a letra!";
@@ -297,7 +304,10 @@ function semVideo(s) {
 }
 
 function tempo(s) {
-  if (!s.soLetra) return tempoSuave(s, s.video?.getCurrentTime?.() || 0) + s.ajuste;
+  if (!s.soLetra) {
+    const t = tempoSuave(s, s.video?.getCurrentTime?.() || 0);
+    return t + sincronia(s, t) + s.ajuste;
+  }
   return s.ajuste + s.acumulado + (s.tocando ? (performance.now() - s.inicio) / 1000 : 0);
 }
 

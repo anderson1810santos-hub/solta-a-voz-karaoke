@@ -29,6 +29,8 @@ O YouTube não fornece a melodia original, então a nota não compara você com 
 ## Incluir músicas no catálogo
 
 Acrescente uma linha no fim da lista em `songs.js`. As frases ficam no mesmo arquivo.
+
+O tempo da letra de cada vídeo fica em `sincronia.js`. Se trocar o vídeo principal de uma música, apague ou refaça a linha dela nesse arquivo.
 Músicas adicionadas pela tela e o ranking ficam salvos só no aparelho de quem usa.
 
 ## Hospedar no GitHub Pages
