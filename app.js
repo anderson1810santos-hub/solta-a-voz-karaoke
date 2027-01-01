@@ -228,7 +228,8 @@ async function comecar(ev) {
   if ($("usar-mic").checked) await ligarMicrofone(s);
   if (show !== s) return;
   guardado.gravar("usarCamera", $("usar-camera").checked);
-  if ($("usar-camera").checked) await ligarCamera(s);
+  // Camera lenta nao segura a musica: depois de 4 s ela continua tentando sozinha.
+  if ($("usar-camera").checked) await Promise.race([ligarCamera(s), new Promise((r) => setTimeout(r, 4000))]);
   if (show !== s) return;
   $("preparo").hidden = true; $("controles").hidden = false;
   $("pausar").textContent = "Pausar";

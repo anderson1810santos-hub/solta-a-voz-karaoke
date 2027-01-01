@@ -27,18 +27,27 @@ class Empolgacao {
   nota() { return Math.round(100 * limitar(this.soma / Math.max(1, this.total) / 0.5)); }
 }
 
+// Algumas cameras recusam o tamanho pedido ou demoram a acordar: tenta de outros jeitos antes de desistir.
 async function pedirCamera() {
-  try {
-    return await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" } });
-  } catch (e) {
-    if (e.name === "NotAllowedError" || e.name === "NotFoundError") throw e;
-    return navigator.mediaDevices.getUserMedia({ video: true }); // algumas câmeras recusam o tamanho pedido
+  const pedir = (video) => navigator.mediaDevices.getUserMedia({ video });
+  const jeitos = [{ width: 640, height: 480, facingMode: "user" }, true, { width: 1280, height: 720 }, { width: 320, height: 240 }];
+  let erro;
+  for (const jeito of jeitos) {
+    try { return await pedir(jeito); } catch (e) {
+      if (e.name === "NotAllowedError" || e.name === "NotFoundError") throw e;
+      erro = e;
+      await new Promise((r) => setTimeout(r, 700));
+    }
   }
+  const cameras = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput" && d.deviceId);
+  for (const c of cameras.slice(0, 4)) {
+    try { return await pedir({ deviceId: { exact: c.deviceId } }); } catch (e) { erro = e; }
+  }
+  throw erro;
 }
-
 async function motivoCamera(e) {
   if (e.name === "NotFoundError") return "Não achei nenhuma câmera neste aparelho.";
-  if (e.name !== "NotAllowedError") return "A câmera não mandou imagem. Feche outros programas que usam câmera (Zoom, Teams, WhatsApp) e tente de novo. Se continuar, reinicie o computador.";
+  if (e.name !== "NotAllowedError") return `A câmera não mandou imagem. Feche outros programas que usam câmera (Zoom, Teams, WhatsApp) e tente de novo. Se continuar, reinicie o computador. (Erro: ${e.name}, ${e.message})`;
   const estado = await navigator.permissions?.query({ name: "camera" }).then((p) => p.state, () => "");
   return estado === "prompt" ? "O pedido da câmera foi fechado. Toque no botão e escolha Permitir."
     : "A câmera está bloqueada para este site. Clique no ícone à esquerda do endereço, ligue a Câmera e toque no botão. Se continuar assim, abra o karaok\u00ea no Chrome ou no Edge.";
