@@ -501,6 +501,11 @@ function fanfarra(nota) {
 }
 
 /* ---------- Busca e cadastro ---------- */
+// A busca fica fixa no topo: se a lista não está à vista, a página vai até ela.
+function mostrarResultado() {
+  const y = $("lista").getBoundingClientRect().top;
+  if (y < $("busca").getBoundingClientRect().bottom || y > innerHeight * 0.6) $("lista").scrollIntoView({ block: "start" });
+}
 async function buscar(ev) {
   ev.preventDefault();
   const texto = $("campo").value.trim();
@@ -509,7 +514,7 @@ async function buscar(ev) {
   if (!texto) return;
   const porCodigo = todas().find((m) => String(m.codigo) === texto);
   if (porCodigo) return abrirPalco(porCodigo);
-  if (achadas.length) $("lista").scrollIntoView({ block: "center", behavior: calmo ? "auto" : "smooth" });
+  if (achadas.length) mostrarResultado();
   $("extra").hidden = false;
   $("lista-extra").replaceChildren();
   $("extra-aviso").textContent = "Procurando letras...";
@@ -571,7 +576,7 @@ function adicionar(ev) {
   $("add-aviso").textContent = `Adicionada neste aparelho com o código ${codigo}.`;
 }
 
-$("campo").addEventListener("input", () => { $("extra").hidden = true; mostrarCatalogo(); });
+$("campo").addEventListener("input", () => { $("extra").hidden = true; mostrarCatalogo(); mostrarResultado(); });
 $("busca").addEventListener("submit", buscar);
 $("adicionar").addEventListener("submit", adicionar);
 $("sem-som").addEventListener("submit", usarVideo);

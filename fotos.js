@@ -43,13 +43,16 @@ const telaLarga = matchMedia("(min-width: 1240px)");
 let quadros = []; // lugares dos cards, na ordem em que foram criados
 const naFaixa = () => quadros.map((q) => q.dataset.foto);
 function medirLugares() {
-  const larg = document.documentElement.clientWidth;
+  const larg = document.documentElement.clientWidth, raiz = document.documentElement.style;
+  const topo = document.querySelector("#inicio .topo").offsetHeight; // fixo no computador; no celular só a busca fica fixa
+  if (topo || $("busca").offsetHeight) raiz.setProperty("--topo", (topo || $("busca").offsetHeight) + "px");
   if (!telaLarga.matches) return { onde: [$("faixa")], cabem: Math.max(2, Math.floor((larg - 20) / ((larg < 700 ? 150 : 212) + 20))) };
   // A lateral cresce com a tela; o tamanho do card sai dela e vai para o style.css.
-  const lado = Math.min(340, Math.max(230, (larg - 1180) / 2)), card = lado - 44, alto = (card - 16) * 0.75 + 53;
-  const raiz = document.documentElement.style;
+  // Diminui um pouco o card, se precisar, para caberem três de cada lado abaixo do topo.
+  const lado = Math.min(340, Math.max(230, (larg - 1180) / 2)), livre = innerHeight - (parseFloat(raiz.getPropertyValue("--topo")) || 0) - 14;
+  const card = Math.min(lado - 44, Math.max(168, (livre / 3 - 18 - 53) / 0.75 + 16)), alto = (card - 16) * 0.75 + 53;
   raiz.setProperty("--lado", lado + "px"); raiz.setProperty("--card", card + "px"); raiz.setProperty("--card-alto", alto + "px");
-  return { onde: [$("lado-esq"), $("lado-dir")], cabem: 2 * Math.max(1, Math.floor((innerHeight - 32 + 18) / (alto + 18))) };
+  return { onde: [$("lado-esq"), $("lado-dir")], cabem: 2 * Math.max(1, Math.floor(livre / (alto + 18) + 0.01)) };
 }
 // Troca a foto de um lugar da faixa com uma passagem suave. Nunca mostra a mesma foto duas vezes ao mesmo tempo.
 function porNoQuadro(q, foto) {
@@ -153,6 +156,7 @@ $("fotos-apagar").onclick = async () => {
   montarMural();
 };
 addEventListener("resize", montarMural);
+new ResizeObserver(montarMural).observe($("busca").closest(".topo")); // o topo muda de altura quando a fonte carrega
 
 (async () => {
   const [ids, blobs] = await Promise.all([bancoDeFotos("readonly", (t) => t.getAllKeys()), bancoDeFotos("readonly", (t) => t.getAll())]);

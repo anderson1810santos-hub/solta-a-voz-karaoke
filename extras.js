@@ -54,6 +54,7 @@ const numeroDoTexto = (t) => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) 
 function pintar(h) {
   const s = document.documentElement.style;
   if (h === null) { for (const v of ["--noite", "--mesa", "--linha", "--fosco"]) s.removeProperty(v); return; }
+  h = 225 + h / 3; // cada música tem seu tom, sempre entre o azul e o rosa do app
   s.setProperty("--noite", `hsl(${h} 48% 11%)`);
   s.setProperty("--mesa", `hsl(${h} 42% 18%)`);
   s.setProperty("--linha", `hsl(${h} 32% 36%)`);
