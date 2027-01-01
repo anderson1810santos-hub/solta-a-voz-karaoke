@@ -114,7 +114,7 @@ function abrirPalco(m) {
   $("op-letra").hidden = $("op-ytm").hidden = !m.videos.length;
   $("tela").replaceChildren(el("div", { id: "player" }));
   $("cena").classList.toggle("sem-video", !m.videos.length);
-  mostrarLetra(false);
+  mostrarLetra(!!m.semLetra);
   $("ytm").hidden = !m.videos.length;
   $("sem-som").hidden = !!m.videos.length;
   $("sem-som").reset();
