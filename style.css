@@ -169,19 +169,23 @@ dialog::backdrop { background: rgb(4 16 14 / .85); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 .atalhos { flex-wrap: wrap; }
 .atalhos button { white-space: nowrap; }
-/* Mural de cards com as fotos da câmera, por cima da foto do artista. */
-#mural { position: fixed; inset: 0; z-index: -1; display: grid; align-content: start; overflow: hidden; }
-#mural > div { position: relative; }
-.cartao { position: absolute; inset: 0; margin: auto; width: 88%; height: fit-content; padding: 3.5% 3.5% 0; background: #fff4dc; color: #2a1c00; border-radius: 4px; opacity: 0; transition: opacity .9s; }
+/* Fotos da câmera: uma bem desfocada no fundo e os cards nítidos em uma faixa própria. */
+#mural { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+#mural img { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(22px) saturate(.7); opacity: 0; transition: opacity 2s; }
+#mural img.vista { opacity: 1; }
+.com-mural #mural::after { content: ""; position: absolute; inset: 0; background: var(--noite); opacity: .8; }
+.com-mural #credito { display: none; }
+.faixa { display: flex; justify-content: center; gap: 20px; margin: 0 -10px 44px; overflow-x: clip; }
+.faixa > div { position: relative; flex: 0 0 212px; height: 200px; }
+.cartao { position: absolute; inset: 0; margin: 0; padding: 8px 8px 0; background: var(--papel); color: #2a1c00; border-radius: 4px; opacity: 0; transition: opacity .9s; }
 .cartao.vista { opacity: 1; }
 .cartao img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 2px; }
-.cartao figcaption { padding: .5em 0 .6em; font: 400 clamp(.6rem, 1.25vw, 1.25rem)/1.15 Bungee, Impact, sans-serif; text-align: center; white-space: nowrap; }
-.com-mural #mural::after { content: ""; position: absolute; inset: 0; background: var(--noite); opacity: .4; }
-.com-mural #credito { display: none; }
-/* Com o mural atrás, os textos ganham um painel para continuar fáceis de ler. */
-.com-mural :is(.chamada, .colunas > section, aside > section, footer, .barra, .painel, .camera > div:not(.cam-erro)) { padding: 16px; border-radius: 8px; background: color-mix(in srgb, var(--noite) 88%, transparent); }
-.com-mural .colunas { gap: 28px; }
-.com-mural aside { gap: 20px; }
+.cartao figcaption { height: 45px; display: grid; place-items: center; font: 400 .82rem/1.15 Bungee, Impact, sans-serif; text-align: center; text-wrap: balance; }
+@media (max-width: 699px) {
+  .faixa { gap: 20px; margin-bottom: 32px; }
+  .faixa > div { flex-basis: 150px; height: 152px; }
+  .cartao figcaption { height: 42px; font-size: .68rem; }
+}
 #fotos-apagar { margin-top: 12px; }
 .foto-aviso { color: var(--luz); font-weight: 600; }
 .foto-aviso:empty { display: none; }

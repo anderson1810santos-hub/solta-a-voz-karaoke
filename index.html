@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
 
@@ -37,6 +37,8 @@
     </div>
   </header>
 
+  <div id="faixa" class="faixa" aria-hidden="true" hidden></div>
+
   <div class="colunas">
     <section aria-labelledby="t-catalogo">
       <h2 id="t-catalogo">Catálogo</h2>
@@ -62,7 +64,7 @@
         <p id="pasta-aviso" role="status"></p>
       </section>
       <section id="fotos-area" aria-labelledby="t-fotos" hidden>
-        <h2 id="t-fotos">Fotos do fundo</h2>
+        <h2 id="t-fotos">Mural de fotos</h2>
         <p id="fotos-aviso" role="status"></p>
         <button id="fotos-apagar" type="button">Apagar fotos</button>
       </section>
@@ -78,7 +80,7 @@
       </section>
     </aside>
   </div>
-  <footer>Vídeos do YouTube, dos respectivos canais. Letras da base aberta LRCLIB. O som do microfone e a imagem da câmera são analisados no seu aparelho. O som não é gravado. As fotos do fundo ficam só neste aparelho, e você pode apagar quando quiser.</footer>
+  <footer>Vídeos do YouTube, dos respectivos canais. Letras da base aberta LRCLIB. O som do microfone e a imagem da câmera são analisados no seu aparelho. O som não é gravado. As fotos do mural ficam só neste aparelho, e você pode apagar quando quiser.</footer>
 </main>
 
 <main id="palco" hidden>
@@ -125,7 +127,7 @@
       <label>Quem vai cantar? <input id="nome" maxlength="24" autocomplete="nickname" placeholder="Seu nome"></label>
       <label class="marca"><input id="usar-mic" type="checkbox" checked> Usar microfone e valer nota</label>
       <label class="marca"><input id="usar-camera" type="checkbox"> Usar câmera e ganhar bônus por dançar</label>
-      <label class="marca"><input id="usar-fotos" type="checkbox" checked> Tirar fotos para o fundo (ficam só neste aparelho)</label>
+      <label class="marca"><input id="usar-fotos" type="checkbox" checked> Tirar fotos para o mural (ficam só neste aparelho)</label>
       <label class="marca" id="op-letra"><input id="so-letra" type="checkbox"> Só a letra, sem vídeo</label>
       <button id="iniciar" class="principal" type="submit">Começar a cantar</button>
     </form>
@@ -171,15 +173,15 @@
   </div>
 </dialog>
 
-<script src="songs.js?v=27"></script>
-<script src="sincronia.js?v=27"></script>
-<script src="trechos.js?v=27"></script>
-<script src="score.js?v=27"></script>
-<script src="letra.js?v=27"></script>
-<script src="camera.js?v=27"></script>
-<script src="app.js?v=27"></script>
-<script src="extras.js?v=27"></script>
-<script src="offline.js?v=27"></script>
-<script src="fotos.js?v=27"></script>
+<script src="songs.js?v=28"></script>
+<script src="sincronia.js?v=28"></script>
+<script src="trechos.js?v=28"></script>
+<script src="score.js?v=28"></script>
+<script src="letra.js?v=28"></script>
+<script src="camera.js?v=28"></script>
+<script src="app.js?v=28"></script>
+<script src="extras.js?v=28"></script>
+<script src="offline.js?v=28"></script>
+<script src="fotos.js?v=28"></script>
 </body>
 </html>
