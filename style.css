@@ -133,7 +133,7 @@ dialog::backdrop { background: rgb(4 16 14 / .85); }
 .acoes .principal { width: 100%; }
 
 .cena:not(.sem-video):not(.com-letra) .letra-area { display: none; }
-.cena.sem-video ~ #controles #ver-letra { display: none; }
+.cena.sem-video ~ #controles :is(#ver-letra, #sem-anuncio) { display: none; }
 @media (min-width: 861px) {
   .cena:not(.sem-video) { min-height: 62vh; }
   .cena .tela { align-self: center; }

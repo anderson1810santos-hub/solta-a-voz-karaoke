@@ -543,6 +543,14 @@ $("sair").onclick = voltar;
 $("ver-letra").onclick = () => mostrarLetra(!$("cena").classList.contains("com-letra"));
 $("pausar").onclick = pausar;
 $("finalizar").onclick = finalizar;
+// Apareceu anuncio no video: recomeca a mesma musica na conta da pessoa, no YouTube Music.
+$("sem-anuncio").onclick = () => {
+  if (!show) return;
+  abrirPalco(show.m);
+  $("so-letra").checked = false;
+  $("usar-ytm").checked = true;
+  $("comecar").requestSubmit();
+};
 $("so-letra").onchange = (e) => $("cena").classList.toggle("sem-video", e.target.checked);
 $("ajuste").onclick = (e) => { if (show && e.target.dataset.ajuste) acertarLetra(show, show.ajuste + +e.target.dataset.ajuste); };
 // Clicar no verso que está sendo cantado traz a letra para ele.
