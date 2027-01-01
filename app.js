@@ -20,7 +20,8 @@ const guardado = {
 
 /* ---------- Catálogo ---------- */
 let minhas = guardado.ler("minhas", []);
-let estilo = "Todos";
+let estilo = "Sucessos"; // o catálogo abre pelos mais pedidos
+const ehSucesso = (m) => m.codigo >= 1041 && m.codigo < 9000 || m.codigo === 1001 || m.codigo === 1005;
 const todas = () => [...CATALOGO, ...minhas];
 
 function itemMusica(m) {
@@ -32,7 +33,7 @@ function itemMusica(m) {
 }
 
 function mostrarCatalogo() {
-  const estilos = ["Todos", ...new Set(todas().map((m) => m.estilo))];
+  const estilos = ["Sucessos", "Todos", ...new Set(todas().map((m) => m.estilo))];
   $("estilos").replaceChildren(...estilos.map((e) => {
     const b = el("button", { type: "button", textContent: e, onclick: () => { estilo = e; mostrarCatalogo(); } });
     b.setAttribute("aria-pressed", e === estilo);
@@ -40,7 +41,7 @@ function mostrarCatalogo() {
   }));
   const q = normal($("campo").value);
   const achadas = todas().filter((m) =>
-    (estilo === "Todos" || m.estilo === estilo) &&
+    (estilo === "Todos" || (estilo === "Sucessos" ? q || ehSucesso(m) : m.estilo === estilo)) &&
     (!q || normal(`${m.codigo} ${m.titulo} ${m.artista}`).includes(q)));
   $("lista").replaceChildren(...(achadas.length ? achadas.map(itemMusica)
     : [el("li", { className: "vazio", textContent: "Nenhuma música do catálogo combina. Toque em Buscar para procurar a letra na internet." })]));
