@@ -267,6 +267,7 @@ async function tocarVideo(s) {
   let YT;
   try { YT = await carregarYoutube(); } catch { if (show === s) semVideo(s); return; }
   if (show !== s) return;
+  s.ajuste = guardado.ler("ajustes", {})[chaveAjuste(s)] || 0;
   s.video = new YT.Player("player", {
     videoId: s.m.videos[0],
     // Este endereco reconhece a conta conectada; o "nocookie" mostraria anuncio ate para quem e Premium.
@@ -285,16 +286,24 @@ async function tocarVideo(s) {
         if (show !== s) return;
         s.tocando = false;
         const proximo = s.m.videos[++s.tentativa];
-        if (proximo) { $("frase").textContent = "Esse vídeo saiu do ar. Trocando pelo reserva..."; s.video.loadVideoById(proximo); }
+        if (proximo) { s.ajuste = guardado.ler("ajustes", {})[proximo] || 0; $("frase").textContent = "Esse vídeo saiu do ar. Trocando pelo reserva..."; s.video.loadVideoById(proximo); }
         else semVideo(s);
       },
     },
   });
 }
+// Cada vídeo tem a sua abertura: o acerto da letra fica guardado por vídeo, neste aparelho.
+const chaveAjuste = (s) => s.m.videos[s.tentativa];
+function acertarLetra(s, ajuste) {
+  s.ajuste = ajuste;
+  if (s.soLetra) return; // no YouTube Music o tempo depende de quando a pessoa iniciou
+  guardado.gravar("ajustes", { ...guardado.ler("ajustes", {}), [chaveAjuste(s)]: Math.round(ajuste * 10) / 10 });
+}
 function semVideo(s) {
   $("frase").textContent = "Vídeo indisponível. Vamos só com a letra!";
   try { s.video?.destroy(); } catch { /* já removido */ }
   s.video = null;
+  s.ajuste = 0;
   tocarLetra(s);
 }
 
@@ -326,13 +335,27 @@ function passo(s) {
     // Só a letra sem vídeo marca o tempo do cantor; no vídeo, o arranjo pode ser outro.
     const valeVerso = s.soLetra && !s.externo && l?.marcada && s.verso >= 0 && l.versos[s.verso].texto;
     const a = s.pontos.amostra(s.buf, s.ctx.sampleRate, valeVerso ? s.verso : -1);
+    if (a.temVoz) s.ultimaVoz = performance.now();
     $("nivel").style.transform = `scaleX(${limitar((a.db + 60) / 50)})`;
   }
   if (s.soLetra && l) {
     const fim = Math.max(l.duracao, l.marcada ? l.versos.at(-1).em + 5 : 0);
-    // No YouTube Music o arranjo pode ser mais longo que a letra.
-    if (t >= fim + (s.externo ? 30 : 0)) finalizar();
-  }
+    // No YouTube Music o arranjo pode ser mais longo que a letra: espera enquanto a pessoa canta.
+    if (t >= fim + (s.externo && calado(s) < 4 ? 15 : 0)) finalizar();
+  } else if (!s.soLetra && musicaAcabou(s, t)) finalizar();
+}
+// Segundos desde a última voz ouvida; sem microfone, não há o que esperar.
+const calado = (s) => s.pontos ? (performance.now() - (s.ultimaVoz || 0)) / 1000 : Infinity;
+// Muitos vídeos seguem com vinheta depois da música: a nota abre assim que o canto acaba.
+function musicaAcabou(s, t) {
+  const dura = s.video?.getDuration?.() || 0, falta = dura - (s.video?.getCurrentTime?.() || 0);
+  if (dura < 60 || falta > 25) return false;
+  const ultimo = s.letra?.marcada && s.letra.versos.findLast((v) => v.palavras.length);
+  if (ultimo && t < ultimo.em + ultimo.dura + 3) return false;
+  const quieto = calado(s);
+  // Sem microfone ou sem letra marcada não dá para ter certeza: só corta bem perto do fim.
+  if (ultimo && s.pontos && quieto >= 4) return true;
+  return falta <= 4 || (falta <= 10 && quieto >= 1.5);
 }
 function rolarPara(p) {
   if (!p) return;
@@ -521,7 +544,15 @@ $("ver-letra").onclick = () => mostrarLetra(!$("cena").classList.contains("com-l
 $("pausar").onclick = pausar;
 $("finalizar").onclick = finalizar;
 $("so-letra").onchange = (e) => $("cena").classList.toggle("sem-video", e.target.checked);
-$("ajuste").onclick = (e) => { if (show && e.target.dataset.ajuste) show.ajuste += +e.target.dataset.ajuste; };
+$("ajuste").onclick = (e) => { if (show && e.target.dataset.ajuste) acertarLetra(show, show.ajuste + +e.target.dataset.ajuste); };
+// Clicar no verso que está sendo cantado traz a letra para ele.
+$("letra").addEventListener("click", (e) => {
+  const s = show, i = [...$("letra").children].indexOf(e.target.closest("p"));
+  const v = s?.letra?.marcada && s.tocando && (!s.soLetra || s.externo) && s.letra.versos[i];
+  if (!v) return;
+  acertarLetra(s, s.ajuste + v.em + 0.3 - tempo(s)); // 0,3 s é o atraso de quem clica
+  $("frase").textContent = "Letra acertada!";
+});
 $("r-catalogo").onclick = () => $("resultado").close();
 $("resultado").addEventListener("close", () => { if (!show) voltar(); });
 
