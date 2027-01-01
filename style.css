@@ -167,3 +167,5 @@ dialog::backdrop { background: rgb(4 16 14 / .85); }
   .musica .tipo { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+.atalhos { flex-wrap: wrap; }
+.atalhos button { white-space: nowrap; }

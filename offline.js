@@ -132,6 +132,13 @@ async function tocarArquivo(s) {
 }
 
 $("pasta-abrir").onclick = escolherPasta;
+// O botão do topo abre a pasta (se ainda não abriu) e leva até as músicas dela.
+$("sem-internet").onclick = async () => {
+  if (!locais.length) await escolherPasta();
+  if (locais.length) { estilo = SEM_REDE; $("campo").value = ""; mostrarCatalogo(); }
+  const alvo = locais.length ? "t-catalogo" : $("pasta-aviso").textContent ? "t-pasta" : "";
+  if (alvo) $(alvo).scrollIntoView({ block: "start" });
+};
 // Navegador sem o seletor de pasta: o campo comum funciona, só não fica lembrado.
 $("pasta-campo").onchange = (e) => montarLocais([...e.target.files].map((f) => ({
   nome: f.name, caminho: f.webkitRelativePath || f.name, pasta: (f.webkitRelativePath || "").split("/").at(-2) || "", abrir: async () => f })));
