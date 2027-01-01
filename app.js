@@ -219,7 +219,6 @@ async function comecar(ev) {
   const s = show;
   if (!s || s.comecou) return;
   s.comecou = true;
-  guardado.gravar("usarYtm", $("usar-ytm").checked);
   // Abre antes de qualquer espera: o navegador só permite janela nova logo após o toque.
   if ($("usar-ytm").checked && s.m.videos.length) { s.externo = true; s.janelaBloqueada = !abrirYoutubeMusic(s.m); }
   s.nome = $("nome").value.trim() || "Artista misterioso";
@@ -550,6 +549,7 @@ $("sem-anuncio").onclick = () => {
   $("so-letra").checked = false;
   $("usar-ytm").checked = true;
   $("comecar").requestSubmit();
+  $("usar-ytm").checked = false; // vale so para esta musica
 };
 $("so-letra").onchange = (e) => $("cena").classList.toggle("sem-video", e.target.checked);
 $("ajuste").onclick = (e) => { if (show && e.target.dataset.ajuste) acertarLetra(show, show.ajuste + +e.target.dataset.ajuste); };
@@ -566,8 +566,7 @@ $("resultado").addEventListener("close", () => { if (!show) voltar(); });
 
 if (new URLSearchParams(location.search).get("camera") === "1") guardado.gravar("usarCamera", true);
 $("usar-camera").checked = guardado.ler("usarCamera", true);
-// ?ytm=1 no endereço já deixa o YouTube Music escolhido neste aparelho.
-if (new URLSearchParams(location.search).get("ytm") === "1") guardado.gravar("usarYtm", true);
-$("usar-ytm").checked = guardado.ler("usarYtm", false);
+// A música toca aqui dentro; o YouTube Music em outra janela só quando a pessoa marca (ou com ?ytm=1).
+$("usar-ytm").checked = new URLSearchParams(location.search).get("ytm") === "1";
 mostrarCatalogo();
 mostrarRanking();

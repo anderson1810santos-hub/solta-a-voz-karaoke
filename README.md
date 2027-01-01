@@ -13,7 +13,7 @@ Sem vídeo disponível, a música abre só com a letra. A busca também encontra
 ## Sem propaganda
 
 - **YouTube Premium**: entre na sua conta em youtube.com no mesmo navegador e permita os cookies do YouTube.
-- **YouTube Music Premium**: marque **Tocar pelo meu YouTube Music**. A música toca na sua conta, em outra janela; a letra, a câmera e a nota ficam aqui. O endereço com `?ytm=1` já deixa isso marcado.
+- **YouTube Music Premium**: a música toca dentro do karaokê e pode ter anúncio. Para usar a sua assinatura, marque **Abrir no YouTube Music**: a música toca em outra janela; a letra, a câmera e a nota ficam aqui. O endereço com `?ytm=1` já deixa isso marcado.
 
 ## Compartilhar
 
