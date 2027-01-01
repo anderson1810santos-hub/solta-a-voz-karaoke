@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -86,11 +86,19 @@
   </div>
   <a id="credito" class="credito" target="_blank" rel="noopener" hidden>Foto: Wikimedia Commons</a>
   <div id="preparo" class="painel">
+    <form id="sem-som" class="sem-som" hidden>
+      <p><b>Esta m&uacute;sica veio s&oacute; com a letra e n&atilde;o tem som.</b> Para cantar com m&uacute;sica, <a id="som-busca" target="_blank" rel="noopener">procure o karaok&ecirc; no YouTube</a>, copie o link do v&iacute;deo e cole aqui.</p>
+      <div class="linha">
+        <input id="som-link" required aria-label="Link do v&iacute;deo no YouTube" placeholder="https://www.youtube.com/watch?v=...">
+        <button class="principal" type="submit">Usar v&iacute;deo</button>
+      </div>
+      <p id="som-aviso" role="status"></p>
+    </form>
     <form id="comecar">
       <label>Quem vai cantar? <input id="nome" maxlength="24" autocomplete="nickname" placeholder="Seu nome"></label>
       <label class="marca"><input id="usar-mic" type="checkbox" checked> Usar microfone e valer nota</label>
       <label class="marca" id="op-letra"><input id="so-letra" type="checkbox"> Só a letra, sem vídeo</label>
-      <button class="principal" type="submit">Começar a cantar</button>
+      <button id="iniciar" class="principal" type="submit">Começar a cantar</button>
     </form>
     <div id="ytm" class="ytm">
       <p><b>Assina o YouTube Music?</b> Toque por l&aacute;, sem propaganda, e acompanhe a letra e a nota por aqui.</p>
@@ -136,9 +144,9 @@
   </div>
 </dialog>
 
-<script src="songs.js?v=2"></script>
-<script src="score.js?v=2"></script>
-<script src="app.js?v=2"></script>
-<script src="extras.js?v=2"></script>
+<script src="songs.js?v=3"></script>
+<script src="score.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="extras.js?v=3"></script>
 </body>
 </html>

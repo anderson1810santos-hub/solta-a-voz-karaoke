@@ -26,8 +26,8 @@ const todas = () => [...CATALOGO, ...minhas];
 function itemMusica(m) {
   const b = el("button", { type: "button", className: "musica", onclick: () => abrirPalco(m) },
     el("span", { className: "cod", textContent: m.codigo || "Letra" }),
-    el("span", {}, el("b", { textContent: m.titulo }), el("small", { textContent: m.artista })),
-    el("span", { className: "tipo", textContent: m.videos.length ? m.estilo : "só letra" }));
+    el("span", {}, el("b", { textContent: m.titulo }), el("small", { textContent: m.artista + (m.videos.length ? "" : " (só letra, sem som)") })),
+    el("span", { className: "tipo", textContent: m.videos.length ? m.estilo : "" }));
   return el("li", {}, b);
 }
 
@@ -114,6 +114,11 @@ function abrirPalco(m) {
   $("tela").replaceChildren(el("div", { id: "player" }));
   $("cena").classList.toggle("sem-video", !m.videos.length);
   $("ytm").hidden = !m.videos.length;
+  $("sem-som").hidden = !!m.videos.length;
+  $("sem-som").reset();
+  $("som-aviso").textContent = "";
+  $("som-busca").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(`karaoke ${m.titulo.replace(/\(.*?\)/g, "")} ${m.artista}`);
+  $("iniciar").textContent = m.videos.length ? "Começar a cantar" : "Cantar sem som, só com a letra";
   $("p-compartilhar").hidden = !CATALOGO.includes(m);
   montarCenario(m);
   scrollTo(0, 0);
@@ -420,6 +425,23 @@ async function buscar(ev) {
 function idYoutube(link) {
   return link.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})(?![\w-])/)?.[1] || null;
 }
+// Coloca vídeo em uma música que veio só com a letra e já abre com som.
+function usarVideo(ev) {
+  ev.preventDefault();
+  if (!show || show.comecou) return;
+  const id = idYoutube($("som-link").value.trim());
+  if (!id) { $("som-aviso").textContent = "Esse link não parece ser de um vídeo do YouTube."; return; }
+  const m = show.m;
+  let salva = minhas.find((x) => x === m);
+  if (salva) salva.videos = [id];
+  else {
+    salva = { codigo: Math.max(9000, ...minhas.map((x) => x.codigo)) + 1, titulo: m.titulo, artista: m.artista, estilo: "Minhas músicas", videos: [id] };
+    minhas.push(salva);
+  }
+  guardado.gravar("minhas", minhas);
+  abrirPalco(salva);
+}
+
 function adicionar(ev) {
   ev.preventDefault();
   const f = ev.target, link = f.elements.link.value.trim(), id = idYoutube(link);
@@ -445,6 +467,7 @@ $("ytm-abrir").onclick = cantarComYoutubeMusic;
 $("campo").addEventListener("input", () => { $("extra").hidden = true; mostrarCatalogo(); });
 $("busca").addEventListener("submit", buscar);
 $("adicionar").addEventListener("submit", adicionar);
+$("sem-som").addEventListener("submit", usarVideo);
 $("sortear").onclick = () => abrirPalco(sortear(CATALOGO));
 $("comecar").addEventListener("submit", comecar);
 $("sair").onclick = voltar;

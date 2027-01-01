@@ -42,6 +42,7 @@ const CATALOGO = [
   ["Livin' on a Prayer", "Bon Jovi", "Internacional", ["oVAyWQHzHJI", "OP-Zcq5DlcI"]],
   ["Billie Jean", "Michael Jackson", "Internacional", ["KusZ6gjfm6U", "2HGEFy7aXwc"]],
   ["My Way", "Frank Sinatra", "Internacional", ["TFoXx8WmOZE", "n1uJplvI1LE"]],
+  ["Dizem Que Sou Louca", "Mari Fernandez", "Axé e forró", ["g0qFmDFkbEg", "v2WOLjPGTjs"]],
 ].map(([titulo, artista, estilo, videos], i) => ({ codigo: 1001 + i, titulo, artista, estilo, videos }));
 
 // Frases que aparecem enquanto a pessoa canta e no resultado final.
