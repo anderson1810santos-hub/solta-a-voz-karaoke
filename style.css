@@ -189,3 +189,32 @@ dialog::backdrop { background: rgb(4 16 14 / .85); }
 #fotos-apagar { margin-top: 12px; }
 .foto-aviso { color: var(--luz); font-weight: 600; }
 .foto-aviso:empty { display: none; }
+
+/* Cards nas laterais: ficam parados enquanto o meio rola. */
+.lateral { position: fixed; top: 0; bottom: 0; width: var(--lado, 230px); display: none; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 16px 0; pointer-events: none; }
+#lado-esq { left: 0; }
+#lado-dir { right: 0; }
+.lateral > div { position: relative; flex: none; width: var(--card, 186px); height: var(--card-alto, 181px); }
+@media (min-width: 1240px) {
+  .lateral { display: flex; }
+  #inicio[hidden] ~ .lateral { display: none; }
+  .com-mural #inicio { max-width: min(1180px, calc(100vw - 2 * var(--lado, 230px) - 16px)); }
+}
+
+/* Tela inicial enxuta no computador: cabeçalho baixo e músicas em duas colunas. */
+@media (min-width: 861px) {
+  #inicio { padding-top: 12px; }
+  #inicio .topo { gap: 20px 48px; padding: 8px 0 24px; }
+  #inicio h1 { font-size: clamp(3.4rem, 6vw, 5rem); text-shadow: 4px 4px 0 #a93426; }
+  #inicio .chamada { max-width: 560px; width: 100%; gap: 12px; }
+  #inicio .chamada > p { font-size: 1.05rem; color: var(--fosco); }
+  #inicio .colunas { grid-template-columns: minmax(0, 1fr) 250px; gap: 36px; }
+  #inicio aside { gap: 28px; }
+  #inicio .estilos button { padding: 4px 12px; min-height: 38px; }
+  #inicio .lista { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  #inicio .lista .vazio { grid-column: 1 / -1; }
+  #inicio .musica { height: 100%; grid-template-columns: 4.3rem 1fr; padding: 8px 6px; line-height: 1.35; }
+  #inicio .musica .cod { font-size: 1.02rem; }
+  #inicio .musica .tipo { display: none; }
+  #inicio .ranking { max-height: 318px; overflow-y: auto; scrollbar-width: thin; }
+}

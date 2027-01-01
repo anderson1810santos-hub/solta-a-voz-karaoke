@@ -38,9 +38,19 @@ function proximaFrase() {
   if (!frases.length) frases = embaralhar(LEGENDAS);
   return frases.pop();
 }
-const larguraTela = () => document.documentElement.clientWidth;
-const LARGURA_CARTAO = () => larguraTela() < 700 ? 150 : 212; // igual ao style.css
-const naFaixa = () => [...$("faixa").children].map((q) => q.dataset.foto);
+// Tela larga: cards empilhados nas duas laterais. Tela estreita: uma linha acima do catálogo.
+const telaLarga = matchMedia("(min-width: 1240px)");
+let quadros = []; // lugares dos cards, na ordem em que foram criados
+const naFaixa = () => quadros.map((q) => q.dataset.foto);
+function medirLugares() {
+  const larg = document.documentElement.clientWidth;
+  if (!telaLarga.matches) return { onde: [$("faixa")], cabem: Math.max(2, Math.floor((larg - 20) / ((larg < 700 ? 150 : 212) + 20))) };
+  // A lateral cresce com a tela; o tamanho do card sai dela e vai para o style.css.
+  const lado = Math.min(340, Math.max(230, (larg - 1180) / 2)), card = lado - 44, alto = (card - 16) * 0.75 + 53;
+  const raiz = document.documentElement.style;
+  raiz.setProperty("--lado", lado + "px"); raiz.setProperty("--card", card + "px"); raiz.setProperty("--card-alto", alto + "px");
+  return { onde: [$("lado-esq"), $("lado-dir")], cabem: 2 * Math.max(1, Math.floor((innerHeight - 32 + 18) / (alto + 18))) };
+}
 // Troca a foto de um lugar da faixa com uma passagem suave. Nunca mostra a mesma foto duas vezes ao mesmo tempo.
 function porNoQuadro(q, foto) {
   if (!q || !foto || naFaixa().includes(String(foto.id))) return;
@@ -69,18 +79,19 @@ function trocarFundo(foto) {
 }
 function montarMural() {
   document.body.classList.toggle("com-mural", mural.length > 0);
-  $("fotos-area").hidden = $("faixa").hidden = !mural.length;
+  $("fotos-area").hidden = !mural.length;
   $("fotos-aviso").textContent = mural.length === 1 ? "1 foto guardada só neste aparelho." : `${mural.length} fotos guardadas só neste aparelho.`;
-  // Só os cards que cabem inteiros em uma linha.
-  const cabem = Math.max(2, Math.floor((Math.min(larguraTela(), 1180) - 40 + 20) / (LARGURA_CARTAO() + 20)));
-  const total = Math.min(mural.length, cabem);
-  while ($("faixa").children.length > total) $("faixa").lastChild.remove();
-  while ($("faixa").children.length < total) {
+  const { onde, cabem } = medirLugares(), total = Math.min(mural.length, cabem);
+  if (quadros[0] && !onde.includes(quadros[0].parentElement)) { quadros.forEach((q) => q.remove()); quadros = []; }
+  while (quadros.length > total) quadros.pop().remove();
+  while (quadros.length < total) {
     const q = el("div");
     q.style.rotate = `${(Math.random() * 5 - 2.5).toFixed(1)}deg`;
-    $("faixa").append(q);
+    onde[quadros.length % onde.length].append(q);
     porNoQuadro(q, fotoForaDaFaixa());
+    quadros.push(q);
   }
+  $("faixa").hidden = !$("faixa").children.length;
   if (!mural.length || !$("mural").children.length) trocarFundo(mural.length ? sortear(mural) : null);
 }
 function fotoForaDaFaixa() {
@@ -95,12 +106,12 @@ async function guardarFoto(blob) {
     const velha = mural.shift();
     sacola = sacola.filter((f) => f !== velha);
     await bancoDeFotos("readwrite", (t) => t.delete(velha.id));
-    for (const q of $("faixa").children) if (q.dataset.foto === String(velha.id)) porNoQuadro(q, fotoForaDaFaixa());
+    for (const q of quadros) if (q.dataset.foto === String(velha.id)) porNoQuadro(q, fotoForaDaFaixa());
     setTimeout(() => URL.revokeObjectURL(velha.url), 2000);
   }
   montarMural();
   // A foto nova entra logo na faixa e no fundo.
-  porNoQuadro(sortear([...$("faixa").children]), foto);
+  porNoQuadro(sortear(quadros), foto);
   trocarFundo(foto);
 }
 
@@ -129,7 +140,7 @@ setInterval(() => {
   esperaFoto = fotografar(show) ? 10 + Math.floor(Math.random() * 9) : 3;
 }, 1000);
 // A faixa troca um card por vez, em lugar e ordem aleatórios; o fundo muda mais devagar.
-setInterval(() => { if (!document.hidden && !show && mural.length > $("faixa").children.length) porNoQuadro(sortear([...$("faixa").children]), fotoForaDaFaixa()); }, 4000);
+setInterval(() => { if (!document.hidden && !show && mural.length > quadros.length) porNoQuadro(sortear(quadros), fotoForaDaFaixa()); }, 4000);
 setInterval(() => { if (!document.hidden && mural.length > 1) trocarFundo(sortear(mural)); }, 15000);
 
 $("usar-fotos").checked = guardado.ler("usarFotos", true);
