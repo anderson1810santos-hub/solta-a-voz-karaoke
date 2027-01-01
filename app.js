@@ -28,6 +28,33 @@ const temSom = (m) => !!(m.videos.length || m.local);
 // Sem internet, só dá para sugerir o que está na pasta.
 const paraSortear = () => navigator.onLine || !locais.length ? CATALOGO : locais;
 
+/* ---------- Busca por trecho da letra ---------- */
+// O índice (trechos.js) guarda só códigos de pares de palavras, não a letra.
+const IGUAIS = { vc: "voce", ce: "voce", q: "que", pra: "para", pro: "para", ta: "esta", to: "estou", tou: "estou" };
+function paresDe(texto) {
+  const p = normal(texto).split(" ").filter(Boolean).map((x) => IGUAIS[x] || x);
+  return p.slice(1).map((x, i) => {
+    let h = 2166136261;
+    for (const c of `${p[i]} ${x}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return btoa(String.fromCharCode(h >>> 16 & 255, h >>> 8 & 255, h & 255));
+  });
+}
+const paresDaLetra = new Map();
+function paresDaMusica(m) {
+  if (!paresDaLetra.has(m) && typeof TRECHOS !== "undefined" && TRECHOS[m.codigo] && !m.local)
+    paresDaLetra.set(m, new Set(TRECHOS[m.codigo].match(/.{4}/g)));
+  return paresDaLetra.get(m);
+}
+// Aceita algumas palavras erradas: basta a maior parte do trecho bater.
+function acharPorTrecho(texto, lista) {
+  const pares = paresDe(texto);
+  if (pares.length < 2) return [];
+  return lista.map((m) => {
+    const tem = paresDaMusica(m);
+    return { m, bate: tem ? pares.filter((p) => tem.has(p)).length / pares.length : 0 };
+  }).filter((x) => x.bate >= 0.6).sort((a, b) => b.bate - a.bate).slice(0, 8).map((x) => x.m);
+}
+
 function itemMusica(m) {
   const b = el("button", { type: "button", className: "musica", onclick: () => abrirPalco(m) },
     el("span", { className: "cod", textContent: m.codigo || "Letra" }),
@@ -44,11 +71,15 @@ function mostrarCatalogo() {
     return b;
   }));
   const q = normal($("campo").value);
-  const achadas = todas().filter((m) =>
-    (estilo === "Todos" || (estilo === "Sucessos" ? q || ehSucesso(m) : m.estilo === estilo)) &&
-    (!q || normal(`${m.codigo} ${m.titulo} ${m.artista}`).includes(q)));
-  $("lista").replaceChildren(...(achadas.length ? achadas.map(itemMusica)
-    : [el("li", { className: "vazio", textContent: "Nenhuma música do catálogo combina. Toque em Buscar para procurar a letra na internet." })]));
+  const doEstilo = todas().filter((m) => estilo === "Todos" || (estilo === "Sucessos" ? q || ehSucesso(m) : m.estilo === estilo));
+  const peloNome = doEstilo.filter((m) => !q || normal(`${m.codigo} ${m.titulo} ${m.artista}`).includes(q));
+  const peloTrecho = acharPorTrecho(q, doEstilo.filter((m) => !peloNome.includes(m)));
+  const achadas = [...peloNome, ...peloTrecho];
+  $("lista").replaceChildren(...(achadas.length ? [...peloNome.map(itemMusica), ...peloTrecho.map((m) => {
+    const li = itemMusica(m);
+    li.querySelector("small").textContent += " · tem esse trecho na letra";
+    return li;
+  })] : [el("li", { className: "vazio", textContent: "Nenhuma música do catálogo combina. Toque em Buscar para procurar na internet." })]));
   return achadas;
 }
 
@@ -488,7 +519,10 @@ async function buscar(ev) {
     $("extra-aviso").replaceChildren(musicas.length ? "Estas vêm só com a letra, sem som. Para ter vídeo, você pode "
       : achadas.length ? "Use a música do catálogo, aí em cima: ela tem som. Para outra versão, você pode " : "Nenhuma letra encontrada. Você pode ",
       el("a", { href: "https://www.youtube.com/results?search_query=" + encodeURIComponent("karaoke " + texto), target: "_blank", rel: "noopener", textContent: "procurar o karaokê no YouTube", style: "color:var(--luz)" }),
-      " e colar o link em Adicionar música.");
+      " e colar o link em Adicionar música.",
+      ...(!musicas.length && !achadas.length && paresDe(texto).length > 1 ? [" Se isso é um trecho da letra, ",
+        el("a", { href: "https://www.google.com/search?q=" + encodeURIComponent(`letra da música "${texto}"`), target: "_blank", rel: "noopener", textContent: "descubra o nome da música no Google", style: "color:var(--luz)" }),
+        " e busque aqui pelo nome."] : []));
     $("lista-extra").replaceChildren(...musicas.map(itemMusica));
   } catch {
     $("extra-aviso").textContent = "A base de letras não respondeu. Tente de novo em instantes.";

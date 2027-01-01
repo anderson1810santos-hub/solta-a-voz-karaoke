@@ -8,7 +8,7 @@ Karaokê que roda no navegador, com vídeos do YouTube, letras, pontuação pelo
 2. Escreva quem vai cantar, permita o microfone e toque em **Começar a cantar**.
 3. A nota aparece quando a música termina, ou ao tocar em **Terminar e ver nota**.
 
-Sem vídeo disponível, a música abre só com a letra. A busca também encontra letras fora do catálogo.
+Sem vídeo disponível, a música abre só com a letra. A busca também encontra letras fora do catálogo. Três palavras seguidas da letra já bastam para achar uma música do catálogo (índice em `trechos.js`).
 
 ## Sem internet
 
@@ -28,7 +28,7 @@ Envie o endereço do site, ou `?musica=1001` no fim dele para abrir direto uma m
 - **Afinação (25%)**: firmeza das notas e proximidade dos semitons.
 - **Energia (15%)**: volume e variação da voz.
 
-O YouTube não fornece a melodia original, então a nota não compara você com o cantor. Use fone de ouvido para o microfone não captar a música. O áudio não é gravado nem enviado.
+O YouTube não fornece a melodia original, então a nota não compara você com o cantor. Use fone de ouvido para o microfone não captar a música. O áudio não é gravado nem enviado. Com a câmera ligada, o karaokê pode tirar fotos para o fundo; elas ficam só no aparelho e podem ser apagadas na tela inicial.
 
 ## Incluir músicas no catálogo
 

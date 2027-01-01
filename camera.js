@@ -1,6 +1,6 @@
 "use strict";
 // Mostra quem canta e mede a empolgação pela quantidade de movimento na imagem.
-// Tudo acontece no aparelho: nenhum quadro é gravado nem enviado.
+// Tudo acontece no aparelho: nada é enviado. As fotos do mural ficam em fotos.js.
 
 class Empolgacao {
   constructor() { this.total = 0; this.soma = 0; this.recente = 0; this.antes = null; }

@@ -10,21 +10,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
 
 <div id="fundo" aria-hidden="true"></div>
 
+<div id="mural" aria-hidden="true"></div>
 <main id="inicio">
   <header class="topo">
     <h1>Solta <br>a Voz</h1>
     <div class="chamada">
       <p id="saudacao">Escolha a música, ligue o microfone e cante. A nota sai no final.</p>
       <form id="busca" role="search">
-        <label for="campo">Código, música ou artista</label>
+        <label for="campo">Código, música, artista ou trecho da letra</label>
         <div class="linha">
-          <input id="campo" type="search" autocomplete="off" placeholder="1001 ou Evidências">
+          <input id="campo" type="search" autocomplete="off" placeholder="Ex.: Evidências">
           <button class="principal" type="submit">Buscar</button>
         </div>
       </form>
@@ -60,6 +61,11 @@
         <input id="pasta-campo" type="file" webkitdirectory multiple hidden aria-label="Pasta de músicas">
         <p id="pasta-aviso" role="status"></p>
       </section>
+      <section id="fotos-area" aria-labelledby="t-fotos" hidden>
+        <h2 id="t-fotos">Fotos do fundo</h2>
+        <p id="fotos-aviso" role="status"></p>
+        <button id="fotos-apagar" type="button">Apagar fotos</button>
+      </section>
       <section aria-labelledby="t-add">
         <h2 id="t-add">Adicionar música</h2>
         <form id="adicionar">
@@ -72,7 +78,7 @@
       </section>
     </aside>
   </div>
-  <footer>Vídeos do YouTube, dos respectivos canais. Letras da base aberta LRCLIB. O som do microfone e a imagem da câmera são analisados no seu aparelho e não são gravados.</footer>
+  <footer>Vídeos do YouTube, dos respectivos canais. Letras da base aberta LRCLIB. O som do microfone e a imagem da câmera são analisados no seu aparelho. O som não é gravado. As fotos do fundo ficam só neste aparelho, e você pode apagar quando quiser.</footer>
 </main>
 
 <main id="palco" hidden>
@@ -100,7 +106,7 @@
     <div>
       <p id="comando" class="comando" aria-live="off"></p>
       <div class="medidor" aria-hidden="true"><i id="agito"></i></div>
-      <p>Empolgação: vale até 10 pontos extras. A imagem não é gravada.</p>
+      <p>Empolgação: vale até 10 pontos extras.</p>
     </div>
   </div>
     <section id="letra-area" class="letra-area" aria-label="Letra">
@@ -118,6 +124,7 @@
       <label>Quem vai cantar? <input id="nome" maxlength="24" autocomplete="nickname" placeholder="Seu nome"></label>
       <label class="marca"><input id="usar-mic" type="checkbox" checked> Usar microfone e valer nota</label>
       <label class="marca"><input id="usar-camera" type="checkbox"> Usar câmera e ganhar bônus por dançar</label>
+      <label class="marca"><input id="usar-fotos" type="checkbox" checked> Tirar fotos para o fundo (ficam só neste aparelho)</label>
       <label class="marca" id="op-letra"><input id="so-letra" type="checkbox"> Só a letra, sem vídeo</label>
       <button id="iniciar" class="principal" type="submit">Começar a cantar</button>
     </form>
@@ -163,13 +170,15 @@
   </div>
 </dialog>
 
-<script src="songs.js?v=24"></script>
-<script src="sincronia.js?v=24"></script>
-<script src="score.js?v=24"></script>
-<script src="letra.js?v=24"></script>
-<script src="camera.js?v=24"></script>
-<script src="app.js?v=24"></script>
-<script src="extras.js?v=24"></script>
-<script src="offline.js?v=24"></script>
+<script src="songs.js?v=25"></script>
+<script src="sincronia.js?v=25"></script>
+<script src="trechos.js?v=25"></script>
+<script src="score.js?v=25"></script>
+<script src="letra.js?v=25"></script>
+<script src="camera.js?v=25"></script>
+<script src="app.js?v=25"></script>
+<script src="extras.js?v=25"></script>
+<script src="offline.js?v=25"></script>
+<script src="fotos.js?v=25"></script>
 </body>
 </html>

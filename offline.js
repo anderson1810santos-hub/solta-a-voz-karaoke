@@ -50,6 +50,12 @@ function montarLocais(arquivos) {
   $("pasta-abrir").textContent = "Trocar de pasta";
   if (locais.length) { estilo = SEM_REDE; $("campo").value = ""; }
   if (!show) mostrarCatalogo();
+  // Lê as letras guardadas, para a busca por trecho achar também estas músicas.
+  const destas = locais;
+  Promise.all(destas.filter((m) => m.abrirLetra).map(async (m) => {
+    const texto = await (await m.abrirLetra()).text();
+    paresDaLetra.set(m, new Set(paresDe(texto.replace(/\[[^\]]*\]/g, " "))));
+  })).catch(() => {}).then(() => { if (!show && destas === locais && $("campo").value) mostrarCatalogo(); });
 }
 
 let pastaSalva = null;
