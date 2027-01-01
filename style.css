@@ -183,3 +183,5 @@ dialog::backdrop { background: rgb(4 16 14 / .85); }
 .com-mural .colunas { gap: 28px; }
 .com-mural aside { gap: 20px; }
 #fotos-apagar { margin-top: 12px; }
+.foto-aviso { color: var(--luz); font-weight: 600; }
+.foto-aviso:empty { display: none; }

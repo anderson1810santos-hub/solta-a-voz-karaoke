@@ -63,6 +63,7 @@ async function ligarCamera(s) {
     s.empolgacao = new Empolgacao();
     $("espelho").srcObject = fluxo;
     $("espelho").play().catch(() => { /* o navegador retoma sozinho */ });
+    $("foto-aviso").textContent = "";
     $("camera").hidden = false;
     const c = el("canvas", { width: 64, height: 48 }).getContext("2d", { willReadFrequently: true });
     s.olho = setInterval(() => {

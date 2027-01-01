@@ -229,6 +229,15 @@ async function conferirVersao() {
     if (nova && nova !== versao(document.querySelector("script[src*='app.js']").src) && !show) location.replace(location.pathname);
   } catch { /* sem internet: segue com a versão aberta */ }
 }
+// Ao voltar para a janela, também confere: senão a próxima música ainda sairia na versão antiga.
+let conferidoEm = Date.now();
+function conferirAoVoltar() {
+  if (document.hidden || show || $("campo").value || document.querySelector("dialog[open]") || Date.now() - conferidoEm < 60000) return;
+  conferidoEm = Date.now();
+  conferirVersao();
+}
+addEventListener("focus", conferirAoVoltar);
+document.addEventListener("visibilitychange", conferirAoVoltar);
 
 let apiYoutube;
 function carregarYoutube() {

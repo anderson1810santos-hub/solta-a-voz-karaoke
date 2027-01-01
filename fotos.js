@@ -88,21 +88,27 @@ async function guardarFoto(blob) {
 
 function fotografar(s) {
   const v = $("espelho"), luz = s.empolgacao?.antes;
-  if (v.readyState < 2 || !luz || luz.reduce((a, b) => a + b, 0) / luz.length < 18) return; // câmera tampada ou no escuro
+  if (v.readyState < 2 || !luz) { avisoFoto("A câmera ainda não mandou imagem para a foto."); return false; }
+  if (luz.reduce((a, b) => a + b, 0) / luz.length < 10) { avisoFoto("Está escuro demais para a foto. Acenda uma luz."); return false; }
   const c = el("canvas", { width: 640, height: 480 }), g = c.getContext("2d");
   const k = Math.max(640 / v.videoWidth, 480 / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
   g.translate(640, 0); g.scale(-1, 1); // espelhada, como a pessoa se vê
   g.drawImage(v, (640 - w) / 2, (480 - h) / 2, w, h);
-  c.toBlob((b) => { if (b && $("usar-fotos").checked) guardarFoto(b).catch(() => { /* sem espaço: segue sem foto */ }); }, "image/jpeg", 0.8);
+  c.toBlob((b) => {
+    if (!b || !$("usar-fotos").checked) return;
+    guardarFoto(b).then(() => avisoFoto(`Foto tirada! Já são ${mural.length} no fundo.`), (e) => avisoFoto(`Não consegui guardar a foto. (Erro: ${e?.name || "desconhecido"})`));
+  }, "image/jpeg", 0.8);
+  return true;
 }
+const avisoFoto = (t) => { $("foto-aviso").textContent = t; };
 
 // Uma foto a cada 10 a 18 segundos de música, só com a câmera ligada e a opção marcada.
 let esperaFoto = 5;
 setInterval(() => {
-  if (!show?.camera || !show.tocando || !$("usar-fotos").checked) return;
-  if (--esperaFoto > 0) return;
-  esperaFoto = 10 + Math.floor(Math.random() * 9);
-  fotografar(show);
+  if (!show?.camera) { esperaFoto = 5; return; } // cada música ganha a primeira foto logo no começo
+  if (!$("usar-fotos").checked) { avisoFoto("Fotos para o fundo: desligadas."); return; }
+  if (!show.tocando || --esperaFoto > 0) return;
+  esperaFoto = fotografar(show) ? 10 + Math.floor(Math.random() * 9) : 3;
 }, 1000);
 // O mural vai trocando um quadro por vez, em lugar e ordem aleatórios.
 setInterval(() => { if (mural.length > 1 && !document.hidden) porNoQuadro(sortear([...$("mural").children]), proximaFoto()); }, 3000);
