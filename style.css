@@ -40,8 +40,6 @@ h1 { font: 400 clamp(3.4rem, 10vw, 7rem)/.88 Bungee, Impact, sans-serif; color: 
 .sem-som a { color: var(--luz); }
 .sem-som .linha { margin-top: 12px; }
 .sem-som button { white-space: nowrap; }
-.ytm { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linha); }
-.ytm p { max-width: 52ch; }
 .botao { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: 2px solid var(--linha); border-radius: 8px; color: inherit; font-weight: 600; text-decoration: none; }
 .botao:hover { border-color: var(--luz); }
 #convite { max-height: calc(100vh - 32px); overflow-y: auto; }
@@ -133,7 +131,7 @@ dialog::backdrop { background: rgb(4 16 14 / .85); }
 .acoes .principal { width: 100%; }
 
 .cena:not(.sem-video):not(.com-letra) .letra-area { display: none; }
-.cena.sem-video ~ #controles :is(#ver-letra, #sem-anuncio) { display: none; }
+.cena.sem-video ~ #controles #ver-letra { display: none; }
 @media (min-width: 861px) {
   .cena:not(.sem-video) { min-height: 62vh; }
   .cena .tela { align-self: center; }
