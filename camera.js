@@ -41,7 +41,7 @@ async function motivoCamera(e) {
   if (e.name !== "NotAllowedError") return "A câmera não abriu. Feche outros programas que usam câmera (Zoom, Teams, WhatsApp) e tente de novo.";
   const estado = await navigator.permissions?.query({ name: "camera" }).then((p) => p.state, () => "");
   return estado === "prompt" ? "O pedido da câmera foi fechado. Toque no botão e escolha Permitir."
-    : "A câmera está bloqueada para este site. Clique no ícone à esquerda do endereço, ligue a Câmera e toque no botão.";
+    : "A câmera está bloqueada para este site. Clique no ícone à esquerda do endereço, ligue a Câmera e toque no botão. Se continuar assim, abra o karaok\u00ea no Chrome ou no Edge.";
 }
 
 async function ligarCamera(s) {
