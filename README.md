@@ -10,6 +10,15 @@ Karaokê que roda no navegador, com vídeos do YouTube, letras, pontuação pelo
 
 Sem vídeo disponível, a música abre só com a letra. A busca também encontra letras fora do catálogo.
 
+## Sem propaganda
+
+- **YouTube Premium**: entre na sua conta em youtube.com no mesmo navegador e permita os cookies do YouTube.
+- **YouTube Music Premium**: use **Cantar com o YouTube Music**. A música toca em outra aba; a letra e a nota ficam aqui.
+
+## Compartilhar
+
+Envie o endereço do site, ou `?musica=1001` no fim dele para abrir direto uma música. Os botões **Compartilhar** e **Convidar** geram o link e o QR code.
+
 ## Como a nota é calculada
 
 - **Participação (40%)**: quanto você cantou durante a música.
@@ -29,4 +38,4 @@ Em **Settings > Pages**, escolha **Deploy from a branch**, branch `main`, pasta 
 
 ## Créditos
 
-Vídeos: canais do YouTube, pelo player oficial. Letras: [LRCLIB](https://lrclib.net), carregadas na hora e não guardadas neste repositório.
+Vídeos: canais do YouTube, pelo player oficial. Letras: [LRCLIB](https://lrclib.net), carregadas na hora e não guardadas neste repositório. Fotos dos artistas: Wikimedia Commons, com link para autor e licença em cada música.

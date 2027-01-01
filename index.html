@@ -14,6 +14,8 @@
 </head>
 <body>
 
+<div id="fundo" aria-hidden="true"></div>
+
 <main id="inicio">
   <header class="topo">
     <h1>Solta <br>a Voz</h1>
@@ -26,7 +28,10 @@
           <button class="principal" type="submit">Buscar</button>
         </div>
       </form>
-      <button id="sortear" type="button">Escolha por mim</button>
+      <div class="linha">
+        <button id="sortear" type="button">Escolha por mim</button>
+        <button id="compartilhar" type="button">Compartilhar</button>
+      </div>
     </div>
   </header>
 
@@ -66,6 +71,7 @@
   <header class="barra">
     <button id="sair" type="button">Voltar</button>
     <div><strong id="p-titulo"></strong> <span id="p-artista"></span></div>
+    <button id="p-compartilhar" type="button">Convidar</button>
   </header>
   <div id="cena" class="cena">
     <div id="tela" class="tela"><div id="player"></div></div>
@@ -78,6 +84,7 @@
       </div>
     </section>
   </div>
+  <a id="credito" class="credito" target="_blank" rel="noopener" hidden>Foto: Wikimedia Commons</a>
   <div id="preparo" class="painel">
     <form id="comecar">
       <label>Quem vai cantar? <input id="nome" maxlength="24" autocomplete="nickname" placeholder="Seu nome"></label>
@@ -85,6 +92,10 @@
       <label class="marca" id="op-letra"><input id="so-letra" type="checkbox"> Só a letra, sem vídeo</label>
       <button class="principal" type="submit">Começar a cantar</button>
     </form>
+    <div id="ytm" class="ytm">
+      <p><b>Assina o YouTube Music?</b> Toque por l&aacute;, sem propaganda, e acompanhe a letra e a nota por aqui.</p>
+      <button id="ytm-abrir" type="button">Cantar com o YouTube Music</button>
+    </div>
     <p class="dica">Com fone de ouvido a nota fica mais justa: o microfone ouve só você, sem a música.</p>
   </div>
   <div id="controles" class="painel" hidden>
@@ -110,8 +121,24 @@
   </div>
 </dialog>
 
+<dialog id="convite" aria-labelledby="s-titulo">
+  <h2 id="s-titulo"></h2>
+  <p>Quem abrir o link j&aacute; pode cantar. N&atilde;o precisa instalar nem criar conta.</p>
+  <img id="s-qr" alt="QR code do link para abrir no celular" hidden>
+  <div class="linha">
+    <input id="s-link" readonly aria-label="Link do karaok&ecirc;">
+    <button id="s-copiar" class="principal" type="button">Copiar</button>
+  </div>
+  <p id="s-aviso" role="status"></p>
+  <div class="acoes">
+    <a id="s-zap" class="botao" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+    <button id="s-fechar" type="button">Fechar</button>
+  </div>
+</dialog>
+
 <script src="songs.js"></script>
 <script src="score.js"></script>
 <script src="app.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>

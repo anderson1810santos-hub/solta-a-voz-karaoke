@@ -113,6 +113,9 @@ function abrirPalco(m) {
   $("op-letra").hidden = !m.videos.length;
   $("tela").replaceChildren(el("div", { id: "player" }));
   $("cena").classList.toggle("sem-video", !m.videos.length);
+  $("ytm").hidden = !m.videos.length;
+  $("p-compartilhar").hidden = !CATALOGO.includes(m);
+  montarCenario(m);
   scrollTo(0, 0);
   avisoLetra("Buscando a letra...");
   const s = show;
@@ -147,6 +150,7 @@ function encerrarShow() {
 }
 function voltar() {
   encerrarShow();
+  desmontarCenario();
   $("palco").hidden = true; $("inicio").hidden = false;
   mostrarCatalogo(); mostrarRanking();
 }
@@ -185,7 +189,7 @@ async function comecar(ev) {
   s.comecou = true;
   s.nome = $("nome").value.trim() || "Artista misterioso";
   guardado.gravar("nome", $("nome").value.trim());
-  const soLetra = $("so-letra").checked || !s.m.videos.length;
+  const soLetra = s.externo || $("so-letra").checked || !s.m.videos.length;
   if ($("usar-mic").checked) await ligarMicrofone(s);
   if (show !== s) return;
   $("preparo").hidden = true; $("controles").hidden = false;
@@ -202,10 +206,15 @@ async function comecar(ev) {
 async function tocarLetra(s) {
   s.soLetra = true;
   $("cena").classList.add("sem-video");
-  $("ajuste").hidden = true;
   await s.carga;
   if (show !== s) return;
+  $("ajuste").hidden = !(s.externo && s.letra?.marcada);
   if (!s.letra) { $("frase").textContent = "Sem letra e sem vídeo para esta música. Escolha outra no catálogo."; return; }
+  if (s.externo) { // espera o sinal de quem está ouvindo na outra aba
+    $("frase").textContent = "Quando a música começar no YouTube Music, volte aqui e toque em Iniciar letra.";
+    $("pausar").textContent = "Iniciar letra";
+    return;
+  }
   s.acumulado = -3; // respiro antes do primeiro verso
   s.inicio = performance.now();
   s.tocando = true;
@@ -217,7 +226,8 @@ async function tocarVideo(s) {
   if (show !== s) return;
   s.video = new YT.Player("player", {
     videoId: s.m.videos[0],
-    host: "https://www.youtube-nocookie.com",
+    // Este endereco reconhece a conta conectada; o "nocookie" mostraria anuncio ate para quem e Premium.
+    host: "https://www.youtube.com",
     playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin },
     events: {
       onReady: (e) => { if (show === s) e.target.playVideo(); },
@@ -247,7 +257,7 @@ function semVideo(s) {
 
 function tempo(s) {
   if (!s.soLetra) return (s.video?.getCurrentTime?.() || 0) + s.ajuste;
-  return s.acumulado + (s.tocando ? (performance.now() - s.inicio) / 1000 : 0);
+  return s.ajuste + s.acumulado + (s.tocando ? (performance.now() - s.inicio) / 1000 : 0);
 }
 
 function passo(s) {
@@ -270,13 +280,14 @@ function passo(s) {
   if (s.pontos) {
     s.analise.getFloatTimeDomainData(s.buf);
     // Só a letra sem vídeo marca o tempo do cantor; no vídeo, o arranjo pode ser outro.
-    const valeVerso = s.soLetra && l?.marcada && s.verso >= 0 && l.versos[s.verso].texto;
+    const valeVerso = s.soLetra && !s.externo && l?.marcada && s.verso >= 0 && l.versos[s.verso].texto;
     const a = s.pontos.amostra(s.buf, s.ctx.sampleRate, valeVerso ? s.verso : -1);
     $("nivel").style.transform = `scaleX(${limitar((a.db + 60) / 50)})`;
   }
   if (s.soLetra && l) {
     const fim = Math.max(l.duracao, l.marcada ? l.versos.at(-1).em + 5 : 0);
-    if (t >= fim) finalizar();
+    // No YouTube Music o arranjo pode ser mais longo que a letra.
+    if (t >= fim + (s.externo ? 30 : 0)) finalizar();
   }
 }
 function rolarPara(p) {
@@ -298,8 +309,11 @@ function pausar() {
   if (!s) return;
   if (s.soLetra) {
     if (!s.letra) return;
-    if (s.tocando) { s.acumulado = tempo(s); s.tocando = false; }
-    else { s.inicio = performance.now(); s.tocando = true; }
+    if (s.tocando) { s.acumulado = tempo(s) - s.ajuste; s.tocando = false; }
+    else {
+      if (s.externo && !s.inicio) $("frase").textContent = `Agora no palco: ${s.nome}!`;
+      s.inicio = performance.now(); s.tocando = true;
+    }
     $("pausar").textContent = s.tocando ? "Pausar" : "Continuar";
   } else if (s.video?.getPlayerState) s.tocando ? s.video.pauseVideo() : s.video.playVideo();
 }
@@ -418,6 +432,15 @@ function adicionar(ev) {
   mostrarCatalogo();
   $("add-aviso").textContent = `Adicionada neste aparelho com o código ${codigo}.`;
 }
+
+// A musica toca no YouTube Music, em outra aba; aqui ficam a letra e a nota.
+function cantarComYoutubeMusic() {
+  if (!show || show.comecou) return;
+  show.externo = true;
+  open("https://music.youtube.com/watch?v=" + show.m.videos[0], "_blank", "noopener");
+  $("comecar").requestSubmit();
+}
+$("ytm-abrir").onclick = cantarComYoutubeMusic;
 
 $("campo").addEventListener("input", () => { $("extra").hidden = true; mostrarCatalogo(); });
 $("busca").addEventListener("submit", buscar);
