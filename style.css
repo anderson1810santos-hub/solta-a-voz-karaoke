@@ -98,8 +98,10 @@ footer { margin-top: 48px; color: var(--fosco); font-size: .9rem; max-width: 70c
 .ajuste { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--linha); font-size: .88rem; }
 .ajuste button { padding: 4px 10px; font-size: .88rem; }
 .painel { margin-top: 16px; }
-.camera { display: grid; grid-template-columns: minmax(120px, 250px) minmax(0, 1fr); gap: 16px; align-items: center; }
-.camera video { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border: 3px solid var(--luz); border-radius: 8px; background: #000; transform: scaleX(-1); }
+.camera { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.comando { font: 400 clamp(1.5rem, 2.6vw, 2.4rem)/1.05 Bungee, Impact, sans-serif; color: var(--papel); text-transform: uppercase; transform-origin: left center; min-height: 2.1em; display: flex; align-items: center; }
+.comando.festa { color: var(--luz); }
+.camera video { display: block; height: clamp(130px, 25vh, 240px); aspect-ratio: 4/3; object-fit: cover; border: 3px solid var(--luz); border-radius: 8px; background: #000; transform: scaleX(-1); }
 .camera > div { display: grid; gap: 8px; }
 #comecar { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; }
 #comecar > label:first-child { font-weight: 600; width: 220px; }
@@ -125,18 +127,31 @@ dialog::backdrop { background: rgb(4 16 14 / .85); }
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .acoes .principal { width: 100%; }
 
+.cena:not(.sem-video):not(.com-letra) .letra-area { display: none; }
+.cena.sem-video ~ #controles #ver-letra { display: none; }
 @media (min-width: 861px) {
   .cena:not(.sem-video) { min-height: 62vh; }
   .cena .tela { align-self: center; }
-  .cena:not(.sem-video):has(.camera:not([hidden])) { grid-template-rows: auto 1fr; }
+  /* Com a câmera ligada, o palco cabe inteiro na tela e quem canta aparece sempre no canto. */
+  .cena:has(.camera:not([hidden])) { height: calc(100vh - 230px); min-height: 380px; grid-template-rows: minmax(0, 1fr) auto; }
+  .cena:has(.camera:not([hidden])) .tela { width: 100%; max-height: 100%; align-self: start; }
+  .cena.sem-video:has(.camera:not([hidden])) .letra-area { height: auto; order: -1; }
   .cena:not(.sem-video):has(.camera:not([hidden])) .letra-area { grid-column: 2; grid-row: 1 / 3; }
   .cena:not(.sem-video) .letra.marcada { font-size: clamp(1.5rem, 2.7vw, 2.4rem); }
+  /* Só o vídeo, que já tem a letra: ele ocupa o palco e quem canta fica no canto direito. */
+  .cena:not(.sem-video):not(.com-letra) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; min-height: 0; }
+  .cena:not(.sem-video):not(.com-letra) .tela { width: min(100%, calc((100vh - 230px) * 16 / 9)); max-height: none; justify-self: center; }
+  .cena:not(.sem-video):not(.com-letra):has(.camera:not([hidden])) { grid-template-columns: minmax(0, 1fr) clamp(230px, 24vw, 340px); }
+  .cena:not(.sem-video):not(.com-letra):has(.camera:not([hidden])) .tela { width: 100%; max-height: calc(100vh - 230px); }
+  .cena:not(.sem-video):not(.com-letra) .camera { grid-template-columns: minmax(0, 1fr); align-self: end; gap: 10px; }
+  .cena:not(.sem-video):not(.com-letra) .camera video { width: 100%; height: auto; max-height: calc(100vh - 400px); }
 }
 @media (max-width: 860px) {
   .topo { grid-template-columns: 1fr; padding-top: 4px; }
   .colunas, .cena { grid-template-columns: minmax(0, 1fr); }
   .letra-area { height: 38vh; }
-  .camera { grid-template-columns: 104px minmax(0, 1fr); }
+  .camera video { height: 96px; }
+  .comando { font-size: 1.4rem; }
   .camera p:last-child { display: none; }
   #controles { grid-template-columns: 1fr; gap: 8px; position: sticky; bottom: 0; padding: 12px 0; background: var(--noite); }
   .musica { grid-template-columns: 4.4rem 1fr; }

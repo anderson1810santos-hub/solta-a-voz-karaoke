@@ -43,13 +43,27 @@ async function ligarCamera(s) {
       s.empolgacao.quadro(c.getImageData(0, 0, 64, 48).data);
       $("agito").style.transform = `scaleX(${limitar(s.empolgacao.recente * 1.6)})`;
     }, 100);
+    mandar(s);
+    s.ordens = setInterval(() => mandar(s), 4000);
   } catch {
     if (show === s) s.semCamera = true;
   }
 }
 
+// Diz o que fazer agora: quem está parado é chamado para dançar; quem dança ganha aplauso.
+function mandar(s) {
+  const r = s.empolgacao.recente, alvo = $("comando");
+  if (!s.tocando) { alvo.textContent = "Prepare-se!"; return; }
+  const lista = r < 0.12 ? FRASES.parado : r < 0.4 ? FRASES.mexendo : FRASES.dancando;
+  let f;
+  do f = sortear(lista); while (f === alvo.textContent);
+  alvo.textContent = f;
+  alvo.classList.toggle("festa", lista === FRASES.dancando);
+  if (!calmo) alvo.animate([{ transform: "scale(.7)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+}
+
 function desligarCamera(s) {
-  clearInterval(s.olho);
+  clearInterval(s.olho); clearInterval(s.ordens);
   s.camera?.getTracks().forEach((t) => t.stop());
   $("espelho").srcObject = null;
   $("agito").style.transform = "";

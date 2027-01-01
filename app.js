@@ -113,6 +113,7 @@ function abrirPalco(m) {
   $("op-letra").hidden = !m.videos.length;
   $("tela").replaceChildren(el("div", { id: "player" }));
   $("cena").classList.toggle("sem-video", !m.videos.length);
+  mostrarLetra(false);
   $("ytm").hidden = !m.videos.length;
   $("sem-som").hidden = !!m.videos.length;
   $("sem-som").reset();
@@ -132,6 +133,13 @@ function abrirPalco(m) {
     else avisoLetra(m.videos.length ? "Não achamos a letra separada desta música. Acompanhe pela letra do vídeo."
       : l === null ? "Não achamos a letra desta música." : "A base de letras não respondeu. Volte e tente de novo.");
   });
+}
+
+// O vídeo de karaokê já traz a letra; a nossa só aparece junto se a pessoa pedir.
+function mostrarLetra(sim) {
+  $("cena").classList.toggle("com-letra", sim);
+  $("ver-letra").textContent = sim ? "Esconder letra" : "Letra com bolinha";
+  if (sim) rolarPara($("letra").querySelector(".atual"));
 }
 
 function avisoLetra(t) {
@@ -166,6 +174,16 @@ function voltar() {
   desmontarCenario();
   $("palco").hidden = true; $("inicio").hidden = false;
   mostrarCatalogo(); mostrarRanking();
+  conferirVersao();
+}
+
+// Aba aberta há muito tempo fica com o site antigo: recarrega sozinha, só no catálogo.
+async function conferirVersao() {
+  try {
+    const versao = (t) => t.match(/app\.js\?v=(\d+)/)?.[1];
+    const nova = versao(await (await fetch(location.pathname, { cache: "reload" })).text());
+    if (nova && nova !== versao(document.querySelector("script[src*='app.js']").src) && !show) location.replace(location.pathname);
+  } catch { /* sem internet: segue com a versão aberta */ }
 }
 
 let apiYoutube;
@@ -205,7 +223,7 @@ async function comecar(ev) {
   const soLetra = s.externo || $("so-letra").checked || !s.m.videos.length;
   if ($("usar-mic").checked) await ligarMicrofone(s);
   if (show !== s) return;
-  guardado.gravar("camera", $("usar-camera").checked);
+  guardado.gravar("usarCamera", $("usar-camera").checked);
   if ($("usar-camera").checked) await ligarCamera(s);
   if (show !== s) return;
   $("preparo").hidden = true; $("controles").hidden = false;
@@ -319,9 +337,7 @@ function falar(s) {
   if (!s.tocando) return;
   const calado = s.pontos && s.pontos.vozRecente < 0.08;
   let f;
-  const e = s.empolgacao, danca = e && e.total > 100 && Math.random() < 0.5;
-  const lista = calado ? FRASES.silencio : danca ? (e.recente > 0.3 ? FRASES.dancando : FRASES.parado) : FRASES.cantando;
-  do f = sortear(lista); while (f === $("frase").textContent);
+  do f = sortear(calado ? FRASES.silencio : FRASES.cantando); while (f === $("frase").textContent);
   $("frase").textContent = f;
 }
 
@@ -496,6 +512,7 @@ $("sem-som").addEventListener("submit", usarVideo);
 $("sortear").onclick = () => abrirPalco(sortear(CATALOGO));
 $("comecar").addEventListener("submit", comecar);
 $("sair").onclick = voltar;
+$("ver-letra").onclick = () => mostrarLetra(!$("cena").classList.contains("com-letra"));
 $("pausar").onclick = pausar;
 $("finalizar").onclick = finalizar;
 $("so-letra").onchange = (e) => $("cena").classList.toggle("sem-video", e.target.checked);
@@ -503,6 +520,6 @@ $("ajuste").onclick = (e) => { if (show && e.target.dataset.ajuste) show.ajuste 
 $("r-catalogo").onclick = () => $("resultado").close();
 $("resultado").addEventListener("close", () => { if (!show) voltar(); });
 
-$("usar-camera").checked = guardado.ler("camera", false);
+$("usar-camera").checked = guardado.ler("usarCamera", true);
 mostrarCatalogo();
 mostrarRanking();

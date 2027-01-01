@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -86,9 +86,9 @@
   <div id="camera" class="camera" hidden>
     <video id="espelho" muted playsinline aria-label="Imagem de quem está cantando"></video>
     <div>
-      <p><b>Empolgação</b></p>
+      <p id="comando" class="comando" aria-live="off"></p>
       <div class="medidor" aria-hidden="true"><i id="agito"></i></div>
-      <p>Dance, pule, chame a plateia! Vale até 10 pontos extras. A imagem não é gravada.</p>
+      <p>Empolgação: vale até 10 pontos extras. A imagem não é gravada.</p>
     </div>
   </div>
     <section id="letra-area" class="letra-area" aria-label="Letra">
@@ -119,6 +119,7 @@
     <div class="medidor" aria-hidden="true"><i id="nivel"></i></div>
     <p id="frase" role="status"></p>
     <div class="linha">
+      <button id="ver-letra" type="button">Letra com bolinha</button>
       <button id="pausar" type="button">Pausar</button>
       <button id="finalizar" class="principal" type="button">Terminar e ver nota</button>
     </div>
@@ -153,11 +154,11 @@
   </div>
 </dialog>
 
-<script src="songs.js?v=6"></script>
-<script src="score.js?v=6"></script>
-<script src="letra.js?v=6"></script>
-<script src="camera.js?v=6"></script>
-<script src="app.js?v=6"></script>
-<script src="extras.js?v=6"></script>
+<script src="songs.js?v=8"></script>
+<script src="score.js?v=8"></script>
+<script src="letra.js?v=8"></script>
+<script src="camera.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="extras.js?v=8"></script>
 </body>
 </html>
