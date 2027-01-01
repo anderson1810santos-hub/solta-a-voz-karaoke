@@ -277,7 +277,8 @@ async function tocarVideo(s) {
     host: "https://www.youtube.com",
     playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin },
     events: {
-      onReady: (e) => { if (show === s) e.target.playVideo(); },
+      // O YouTube lembra o volume da ultima vez, mesmo quase zerado: cada musica comeca no maximo.
+      onReady: (e) => { if (show === s) { e.target.unMute(); e.target.setVolume(100); e.target.playVideo(); } },
       onStateChange: (e) => {
         if (show !== s) return;
         s.tocando = e.data === 1;
