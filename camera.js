@@ -104,6 +104,15 @@ function desligarCamera(s) {
   $("camera").classList.remove("falhou");
 }
 
+// Para quem comecou com a camera desmarcada.
+document.getElementById("cam-botao").onclick = () => {
+  if (!show || show.camera) return;
+  $("cam-botao").hidden = true;
+  $("usar-camera").checked = true;
+  guardado.gravar("usarCamera", true);
+  ligarCamera(show);
+};
+
 document.getElementById("cam-tentar").onclick = async () => {
   const s = show, b = $("cam-tentar");
   if (!s || s.camera) return;

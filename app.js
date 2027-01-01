@@ -232,6 +232,7 @@ async function comecar(ev) {
   if ($("usar-camera").checked) await Promise.race([ligarCamera(s), new Promise((r) => setTimeout(r, 4000))]);
   if (show !== s) return;
   $("preparo").hidden = true; $("controles").hidden = false;
+  $("cam-botao").hidden = $("usar-camera").checked;
   $("pausar").textContent = "Pausar";
   $("nivel").style.transform = "";
   $("finalizar").textContent = s.pontos ? "Terminar e ver nota" : "Terminar";
@@ -524,6 +525,7 @@ $("ajuste").onclick = (e) => { if (show && e.target.dataset.ajuste) show.ajuste 
 $("r-catalogo").onclick = () => $("resultado").close();
 $("resultado").addEventListener("close", () => { if (!show) voltar(); });
 
+if (new URLSearchParams(location.search).get("camera") === "1") guardado.gravar("usarCamera", true);
 $("usar-camera").checked = guardado.ler("usarCamera", true);
 // ?ytm=1 no endereço já deixa o YouTube Music escolhido neste aparelho.
 if (new URLSearchParams(location.search).get("ytm") === "1") guardado.gravar("usarYtm", true);
