@@ -82,7 +82,7 @@ footer { margin-top: 48px; color: var(--fosco); font-size: .9rem; max-width: 70c
 .tela { aspect-ratio: 16/9; background: #000; border-radius: 8px; overflow: hidden; }
 .tela iframe, .tela > div { display: block; width: 100%; height: 100%; border: 0; }
 .letra-area { position: relative; display: flex; flex-direction: column; min-height: 0; background: var(--mesa); border-radius: 8px; contain: size; }
-.cena.sem-video .letra-area { height: 60vh; background: color-mix(in srgb, var(--noite) 55%, transparent); }
+.cena.sem-video .letra-area { height: 50vh; background: color-mix(in srgb, var(--noite) 55%, transparent); }
 .letra { position: relative; flex: 1; overflow-y: auto; min-height: 0; padding: 24px 20px; font-size: 1.1rem; line-height: 1.45; }
 .letra::after { content: ""; display: block; height: 60%; }
 .letra p { padding: 5px 0; color: var(--fosco); min-height: 1.4em; }

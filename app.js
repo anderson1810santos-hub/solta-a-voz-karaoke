@@ -119,6 +119,7 @@ function abrirPalco(m) {
   $("som-aviso").textContent = "";
   $("som-busca").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(`karaoke ${m.titulo.replace(/\(.*?\)/g, "")} ${m.artista}`);
   $("iniciar").textContent = m.videos.length ? "Começar a cantar" : "Cantar sem som, só com a letra";
+  $("iniciar").classList.toggle("principal", !!m.videos.length);
   $("p-compartilhar").hidden = !CATALOGO.includes(m);
   montarCenario(m);
   scrollTo(0, 0);
@@ -201,7 +202,7 @@ async function comecar(ev) {
   $("pausar").textContent = "Pausar";
   $("nivel").style.transform = "";
   $("finalizar").textContent = s.pontos ? "Terminar e ver nota" : "Terminar";
-  $("frase").textContent = s.semMic ? "Sem acesso ao microfone: dá para cantar, mas sem nota."
+  $("frase").textContent = s.semMic ? "Sem microfone, não vale nota. Permita o microfone ou abra este site no Chrome."
     : `Agora no palco: ${s.nome}!`;
   s.relogio = setInterval(() => passo(s), 50);
   s.falas = setInterval(() => falar(s), 18000);
@@ -410,10 +411,14 @@ async function buscar(ev) {
     const vistos = new Set();
     const musicas = r.filter((x) => {
       const k = normal(x.trackName + "|" + x.artistName);
-      if (vistos.has(k) || x.instrumental || !(x.syncedLyrics || x.plainLyrics)) return false;
+      // Se a música já está no catálogo com vídeo, não oferece a cópia sem som.
+      const jaTem = todas().some((m) => m.videos.length && normal(x.trackName).includes(normal(m.titulo))
+        && normal(x.artistName + " " + x.trackName).includes(normal(m.artista.split(" & ")[0])));
+      if (jaTem || vistos.has(k) || x.instrumental || !(x.syncedLyrics || x.plainLyrics)) return false;
       return vistos.add(k);
     }).slice(0, 12).map((x) => ({ titulo: x.trackName, artista: x.artistName, estilo: "Letra", videos: [], letra: converterLetra(x) }));
-    $("extra-aviso").replaceChildren(musicas.length ? "Estas vêm só com a letra. Para ter vídeo, " : "Nenhuma letra encontrada. Você pode ",
+    $("extra-aviso").replaceChildren(musicas.length ? "Estas vêm só com a letra, sem som. Para ter vídeo, você pode "
+      : achadas.length ? "Use a música do catálogo, aí em cima: ela tem som. Para outra versão, você pode " : "Nenhuma letra encontrada. Você pode ",
       el("a", { href: "https://www.youtube.com/results?search_query=" + encodeURIComponent("karaoke " + texto), target: "_blank", rel: "noopener", textContent: "procurar o karaokê no YouTube", style: "color:var(--luz)" }),
       " e colar o link em Adicionar música.");
     $("lista-extra").replaceChildren(...musicas.map(itemMusica));
@@ -428,7 +433,7 @@ function idYoutube(link) {
 // Coloca vídeo em uma música que veio só com a letra e já abre com som.
 function usarVideo(ev) {
   ev.preventDefault();
-  if (!show || show.comecou) return;
+  if (!show) return;
   const id = idYoutube($("som-link").value.trim());
   if (!id) { $("som-aviso").textContent = "Esse link não parece ser de um vídeo do YouTube."; return; }
   const m = show.m;
