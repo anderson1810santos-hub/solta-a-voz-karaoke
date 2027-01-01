@@ -141,7 +141,13 @@ function avisoLetra(t) {
 }
 function desenharLetra(l) {
   $("letra").classList.toggle("corrida", !l.marcada);
-  $("letra").replaceChildren(...l.versos.map((v) => el("p", { textContent: v.texto || (l.marcada ? "♪" : "") })));
+  $("letra").classList.toggle("marcada", l.marcada);
+  if (l.marcada) {
+    prepararVersos(l);
+    const bola = el("i", { id: "bolinha" });
+    bola.setAttribute("aria-hidden", "true");
+    $("letra").replaceChildren(...l.versos.map(linhaVerso), bola);
+  } else $("letra").replaceChildren(...l.versos.map((v) => el("p", { textContent: v.texto })));
   $("letra").scrollTop = 0;
   $("ajuste").hidden = !l.marcada || !show.m.videos.length || $("so-letra").checked;
 }
@@ -206,6 +212,7 @@ async function comecar(ev) {
     : `Agora no palco: ${s.nome}!`;
   s.relogio = setInterval(() => passo(s), 50);
   s.falas = setInterval(() => falar(s), 18000);
+  animarLetra(s);
   if (soLetra) await tocarLetra(s); else await tocarVideo(s);
 }
 
@@ -262,7 +269,7 @@ function semVideo(s) {
 }
 
 function tempo(s) {
-  if (!s.soLetra) return (s.video?.getCurrentTime?.() || 0) + s.ajuste;
+  if (!s.soLetra) return tempoSuave(s, s.video?.getCurrentTime?.() || 0) + s.ajuste;
   return s.ajuste + s.acumulado + (s.tocando ? (performance.now() - s.inicio) / 1000 : 0);
 }
 
@@ -277,6 +284,7 @@ function passo(s) {
       const ps = $("letra").children;
       $("letra").querySelector(".atual")?.classList.remove("atual");
       if (ps[i]) ps[i].classList.add("atual");
+      l.versos.forEach((_, k) => ps[k].classList.toggle("cantado", k < i));
       rolarPara(ps[Math.max(i, 0)]);
     }
   } else if (l && s.soLetra) {
