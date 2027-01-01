@@ -111,7 +111,7 @@ function abrirPalco(m) {
   $("p-titulo").textContent = m.titulo; $("p-artista").textContent = m.artista;
   $("nome").value = guardado.ler("nome", "");
   $("so-letra").checked = !m.videos.length;
-  $("op-letra").hidden = !m.videos.length;
+  $("op-letra").hidden = $("op-ytm").hidden = !m.videos.length;
   $("tela").replaceChildren(el("div", { id: "player" }));
   $("cena").classList.toggle("sem-video", !m.videos.length);
   mostrarLetra(false);
@@ -219,6 +219,9 @@ async function comecar(ev) {
   const s = show;
   if (!s || s.comecou) return;
   s.comecou = true;
+  guardado.gravar("usarYtm", $("usar-ytm").checked);
+  // Abre antes de qualquer espera: o navegador só permite janela nova logo após o toque.
+  if ($("usar-ytm").checked && s.m.videos.length) { s.externo = true; s.janelaBloqueada = !abrirYoutubeMusic(s.m); }
   s.nome = $("nome").value.trim() || "Artista misterioso";
   guardado.gravar("nome", $("nome").value.trim());
   const soLetra = s.externo || $("so-letra").checked || !s.m.videos.length;
@@ -246,10 +249,11 @@ async function tocarLetra(s) {
   await s.carga;
   if (show !== s) return;
   $("ajuste").hidden = !(s.externo && s.letra?.marcada);
-  if (!s.letra) { $("frase").textContent = "Sem letra e sem vídeo para esta música. Escolha outra no catálogo."; return; }
+  if (!s.letra && !s.externo) { $("frase").textContent = "Sem letra e sem vídeo para esta música. Escolha outra no catálogo."; return; }
   if (s.externo) { // espera o sinal de quem está ouvindo na outra aba
-    $("frase").textContent = "Quando a música começar no YouTube Music, volte aqui e toque em Iniciar letra.";
-    $("pausar").textContent = "Iniciar letra";
+    $("frase").textContent = s.janelaBloqueada ? "O navegador bloqueou a janela do YouTube Music. Permita pop-ups para este site e comece de novo."
+      : `Quando a música começar no YouTube Music, toque em ${s.letra ? "Iniciar letra" : "Começou"}.`;
+    $("pausar").textContent = s.letra ? "Iniciar letra" : "Começou";
     return;
   }
   s.acumulado = -3; // respiro antes do primeiro verso
@@ -346,7 +350,7 @@ function pausar() {
   const s = show;
   if (!s) return;
   if (s.soLetra) {
-    if (!s.letra) return;
+    if (!s.letra && !s.externo) return;
     if (s.tocando) { s.acumulado = tempo(s) - s.ajuste; s.tocando = false; }
     else {
       if (s.externo && !s.inicio) $("frase").textContent = `Agora no palco: ${s.nome}!`;
@@ -497,14 +501,12 @@ function adicionar(ev) {
   $("add-aviso").textContent = `Adicionada neste aparelho com o código ${codigo}.`;
 }
 
-// A musica toca no YouTube Music, em outra aba; aqui ficam a letra e a nota.
-function cantarComYoutubeMusic() {
-  if (!show || show.comecou) return;
-  show.externo = true;
-  open("https://music.youtube.com/watch?v=" + show.m.videos[0], "_blank", "noopener");
-  $("comecar").requestSubmit();
+// A música toca na conta da pessoa, em uma janela pequena do YouTube Music; aqui ficam a letra, a câmera e a nota.
+function abrirYoutubeMusic(m) {
+  const w = Math.min(760, screen.availWidth), h = Math.min(560, screen.availHeight);
+  return open("https://music.youtube.com/watch?v=" + m.videos[0], "ytmusic",
+    `popup,width=${w},height=${h},left=${screen.availLeft || 0},top=${(screen.availTop || 0) + screen.availHeight - h}`);
 }
-$("ytm-abrir").onclick = cantarComYoutubeMusic;
 
 $("campo").addEventListener("input", () => { $("extra").hidden = true; mostrarCatalogo(); });
 $("busca").addEventListener("submit", buscar);
@@ -522,5 +524,8 @@ $("r-catalogo").onclick = () => $("resultado").close();
 $("resultado").addEventListener("close", () => { if (!show) voltar(); });
 
 $("usar-camera").checked = guardado.ler("usarCamera", true);
+// ?ytm=1 no endereço já deixa o YouTube Music escolhido neste aparelho.
+if (new URLSearchParams(location.search).get("ytm") === "1") guardado.gravar("usarYtm", true);
+$("usar-ytm").checked = guardado.ler("usarYtm", false);
 mostrarCatalogo();
 mostrarRanking();
