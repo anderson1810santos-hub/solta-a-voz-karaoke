@@ -136,6 +136,7 @@ const CATALOGO = [
   ["Se For pra Ser", "Lagum", "Lagum", ["34HwPHeOSxM"], 1],
   ["Pedro", "Lagum", "Lagum", ["BolU_RE8U3s"], 1],
   ["Lua", "Lagum", "Lagum", ["T6D8DhNbb00"], 1],
+  ["Era um Garoto que Como Eu Amava os Beatles e os Rolling Stones", "Engenheiros do Hawaii", "Rock BR", ["SxOmpOASVGk", "hBsOnK63rfU"]],
 ].map(([titulo, artista, estilo, videos, semLetra], i) => ({ codigo: 1001 + i, titulo, artista, estilo, videos, semLetra: !!semLetra }));
 
 // Frases que aparecem enquanto a pessoa canta e no resultado final.
