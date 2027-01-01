@@ -1,0 +1,436 @@
+"use strict";
+const $ = (id) => document.getElementById(id);
+const sortear = (l) => l[Math.floor(Math.random() * l.length)];
+const normal = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag, props = {}, ...filhos) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...filhos);
+  return e;
+}
+const guardado = {
+  ler(chave, padrao) {
+    try { return JSON.parse(localStorage.getItem("karaoke." + chave)) ?? padrao; } catch { return padrao; }
+  },
+  gravar(chave, valor) {
+    try { localStorage.setItem("karaoke." + chave, JSON.stringify(valor)); } catch { /* navegação privada */ }
+  },
+};
+
+/* ---------- Catálogo ---------- */
+let minhas = guardado.ler("minhas", []);
+let estilo = "Todos";
+const todas = () => [...CATALOGO, ...minhas];
+
+function itemMusica(m) {
+  const b = el("button", { type: "button", className: "musica", onclick: () => abrirPalco(m) },
+    el("span", { className: "cod", textContent: m.codigo || "Letra" }),
+    el("span", {}, el("b", { textContent: m.titulo }), el("small", { textContent: m.artista })),
+    el("span", { className: "tipo", textContent: m.videos.length ? m.estilo : "só letra" }));
+  return el("li", {}, b);
+}
+
+function mostrarCatalogo() {
+  const estilos = ["Todos", ...new Set(todas().map((m) => m.estilo))];
+  $("estilos").replaceChildren(...estilos.map((e) => {
+    const b = el("button", { type: "button", textContent: e, onclick: () => { estilo = e; mostrarCatalogo(); } });
+    b.setAttribute("aria-pressed", e === estilo);
+    return b;
+  }));
+  const q = normal($("campo").value);
+  const achadas = todas().filter((m) =>
+    (estilo === "Todos" || m.estilo === estilo) &&
+    (!q || normal(`${m.codigo} ${m.titulo} ${m.artista}`).includes(q)));
+  $("lista").replaceChildren(...(achadas.length ? achadas.map(itemMusica)
+    : [el("li", { className: "vazio", textContent: "Nenhuma música do catálogo combina. Toque em Buscar para procurar a letra na internet." })]));
+  return achadas;
+}
+
+function mostrarRanking() {
+  const r = guardado.ler("ranking", []);
+  $("ranking").replaceChildren(...(r.length ? r.map((x) => el("li", {},
+    el("span", { className: "pts", textContent: x.nota }),
+    el("span", {}, x.nome, el("small", { textContent: x.titulo }))))
+    : [el("li", { className: "vazio", style: "display:block", textContent: "Ninguém cantou ainda. O primeiro lugar está livre!" })]));
+  const total = guardado.ler("cantadas", 0);
+  if (total) $("saudacao").textContent = total === 1
+    ? "Você já cantou 1 música aqui. Qual é a próxima?"
+    : `Você já cantou ${total} músicas aqui. Qual é a próxima?`;
+}
+
+/* ---------- Letras (LRCLIB) ---------- */
+async function buscarLrclib(params, tentativas = 2) {
+  try {
+    const r = await fetch("https://lrclib.net/api/search?" + new URLSearchParams(params), { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error("LRCLIB " + r.status);
+    return await r.json();
+  } catch (e) {
+    if (tentativas <= 1) throw e;
+    await new Promise((r) => setTimeout(r, 2000));
+    return buscarLrclib(params, tentativas - 1);
+  }
+}
+
+function lerLrc(texto) {
+  const versos = [];
+  for (const linha of texto.split("\n")) {
+    const tempos = [...linha.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    const t = linha.replace(/\[[^\]]*\]/g, "").trim();
+    for (const m of tempos) versos.push({ em: +m[1] * 60 + +m[2], texto: t });
+  }
+  return versos.sort((a, b) => a.em - b.em);
+}
+
+async function acharLetra(m) {
+  if (m.letra) return m.letra;
+  let r = await buscarLrclib({ track_name: m.titulo, artist_name: m.artista.split(" & ")[0] });
+  if (!r.length) r = await buscarLrclib({ q: m.titulo + " " + m.artista });
+  const alvo = normal(m.titulo);
+  r = r.filter((x) => !x.instrumental && (x.syncedLyrics || x.plainLyrics) && normal(x.trackName).includes(alvo));
+  r.sort((a, b) => !!b.syncedLyrics - !!a.syncedLyrics || (normal(b.trackName) === alvo) - (normal(a.trackName) === alvo));
+  return r[0] ? converterLetra(r[0]) : null;
+}
+function converterLetra(x) {
+  const versos = x.syncedLyrics ? lerLrc(x.syncedLyrics) : [];
+  return versos.length
+    ? { versos, duracao: x.duration || 0, marcada: true }
+    : { versos: (x.plainLyrics || "").split("\n").map((texto) => ({ em: 0, texto })), duracao: x.duration || 210, marcada: false };
+}
+
+/* ---------- Palco ---------- */
+let show = null; // apresentação atual
+
+function abrirPalco(m) {
+  encerrarShow();
+  if ($("resultado").open) $("resultado").close();
+  show = { m, letra: null, video: null, tentativa: 0, tocando: false, inicio: 0, acumulado: 0, ajuste: 0, verso: -1, pontos: null, comecou: false };
+  $("inicio").hidden = true; $("palco").hidden = false;
+  $("preparo").hidden = false; $("controles").hidden = true;
+  $("p-titulo").textContent = m.titulo; $("p-artista").textContent = m.artista;
+  $("nome").value = guardado.ler("nome", "");
+  $("so-letra").checked = !m.videos.length;
+  $("op-letra").hidden = !m.videos.length;
+  $("tela").replaceChildren(el("div", { id: "player" }));
+  $("cena").classList.toggle("sem-video", !m.videos.length);
+  scrollTo(0, 0);
+  avisoLetra("Buscando a letra...");
+  const s = show;
+  s.carga = acharLetra(m).catch(() => undefined).then((l) => {
+    if (show !== s) return;
+    s.letra = l;
+    if (l) desenharLetra(l);
+    else avisoLetra(m.videos.length ? "Não achamos a letra separada desta música. Acompanhe pela letra do vídeo."
+      : l === null ? "Não achamos a letra desta música." : "A base de letras não respondeu. Volte e tente de novo.");
+  });
+}
+
+function avisoLetra(t) {
+  $("ajuste").hidden = true;
+  $("letra").classList.remove("corrida");
+  $("letra").replaceChildren(el("p", { className: "aviso", textContent: t }));
+}
+function desenharLetra(l) {
+  $("letra").classList.toggle("corrida", !l.marcada);
+  $("letra").replaceChildren(...l.versos.map((v) => el("p", { textContent: v.texto || (l.marcada ? "♪" : "") })));
+  $("letra").scrollTop = 0;
+  $("ajuste").hidden = !l.marcada || !show.m.videos.length || $("so-letra").checked;
+}
+
+function encerrarShow() {
+  if (!show) return;
+  clearInterval(show.relogio); clearInterval(show.falas);
+  show.mic?.getTracks().forEach((t) => t.stop());
+  show.ctx?.close();
+  try { show.video?.destroy(); } catch { /* player ainda carregando */ }
+  show = null;
+}
+function voltar() {
+  encerrarShow();
+  $("palco").hidden = true; $("inicio").hidden = false;
+  mostrarCatalogo(); mostrarRanking();
+}
+
+let apiYoutube;
+function carregarYoutube() {
+  return apiYoutube ??= new Promise((ok, falha) => {
+    if (window.YT?.Player) { ok(window.YT); return; }
+    const erro = () => { clearTimeout(limite); apiYoutube = null; falha(new Error("YouTube indisponível")); };
+    const limite = setTimeout(erro, 15000);
+    window.onYouTubeIframeAPIReady = () => { clearTimeout(limite); ok(window.YT); };
+    document.head.append(el("script", { src: "https://www.youtube.com/iframe_api", onerror: erro }));
+  });
+}
+
+async function ligarMicrofone(s) {
+  try {
+    const fluxo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+    if (show !== s) { fluxo.getTracks().forEach((t) => t.stop()); return; }
+    s.mic = fluxo;
+    s.ctx = new AudioContext();
+    await s.ctx.resume();
+    s.analise = new AnalyserNode(s.ctx, { fftSize: 2048 });
+    s.ctx.createMediaStreamSource(fluxo).connect(s.analise);
+    s.buf = new Float32Array(2048);
+    s.pontos = new Pontuador();
+  } catch {
+    if (show === s) s.semMic = true;
+  }
+}
+
+async function comecar(ev) {
+  ev.preventDefault();
+  const s = show;
+  if (!s || s.comecou) return;
+  s.comecou = true;
+  s.nome = $("nome").value.trim() || "Artista misterioso";
+  guardado.gravar("nome", $("nome").value.trim());
+  const soLetra = $("so-letra").checked || !s.m.videos.length;
+  if ($("usar-mic").checked) await ligarMicrofone(s);
+  if (show !== s) return;
+  $("preparo").hidden = true; $("controles").hidden = false;
+  $("pausar").textContent = "Pausar";
+  $("nivel").style.transform = "";
+  $("finalizar").textContent = s.pontos ? "Terminar e ver nota" : "Terminar";
+  $("frase").textContent = s.semMic ? "Sem acesso ao microfone: dá para cantar, mas sem nota."
+    : `Agora no palco: ${s.nome}!`;
+  s.relogio = setInterval(() => passo(s), 50);
+  s.falas = setInterval(() => falar(s), 18000);
+  if (soLetra) await tocarLetra(s); else await tocarVideo(s);
+}
+
+async function tocarLetra(s) {
+  s.soLetra = true;
+  $("cena").classList.add("sem-video");
+  $("ajuste").hidden = true;
+  await s.carga;
+  if (show !== s) return;
+  if (!s.letra) { $("frase").textContent = "Sem letra e sem vídeo para esta música. Escolha outra no catálogo."; return; }
+  s.acumulado = -3; // respiro antes do primeiro verso
+  s.inicio = performance.now();
+  s.tocando = true;
+}
+
+async function tocarVideo(s) {
+  let YT;
+  try { YT = await carregarYoutube(); } catch { if (show === s) semVideo(s); return; }
+  if (show !== s) return;
+  s.video = new YT.Player("player", {
+    videoId: s.m.videos[0],
+    host: "https://www.youtube-nocookie.com",
+    playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin },
+    events: {
+      onReady: (e) => { if (show === s) e.target.playVideo(); },
+      onStateChange: (e) => {
+        if (show !== s) return;
+        s.tocando = e.data === 1;
+        if (e.data === 1) $("pausar").textContent = "Pausar";
+        if (e.data === 2) $("pausar").textContent = "Continuar";
+        if (e.data === 0) finalizar();
+      },
+      onError: () => {
+        if (show !== s) return;
+        s.tocando = false;
+        const proximo = s.m.videos[++s.tentativa];
+        if (proximo) { $("frase").textContent = "Esse vídeo saiu do ar. Trocando pelo reserva..."; s.video.loadVideoById(proximo); }
+        else semVideo(s);
+      },
+    },
+  });
+}
+function semVideo(s) {
+  $("frase").textContent = "Vídeo indisponível. Vamos só com a letra!";
+  try { s.video?.destroy(); } catch { /* já removido */ }
+  s.video = null;
+  tocarLetra(s);
+}
+
+function tempo(s) {
+  if (!s.soLetra) return (s.video?.getCurrentTime?.() || 0) + s.ajuste;
+  return s.acumulado + (s.tocando ? (performance.now() - s.inicio) / 1000 : 0);
+}
+
+function passo(s) {
+  if (!s.tocando) return;
+  const t = tempo(s), l = s.letra;
+  if (l?.marcada) {
+    let i = -1;
+    while (i + 1 < l.versos.length && l.versos[i + 1].em <= t) i++;
+    if (i !== s.verso) {
+      s.verso = i;
+      const ps = $("letra").children;
+      $("letra").querySelector(".atual")?.classList.remove("atual");
+      if (ps[i]) ps[i].classList.add("atual");
+      rolarPara(ps[Math.max(i, 0)]);
+    }
+  } else if (l && s.soLetra) {
+    const cx = $("letra");
+    cx.scrollTop = (cx.scrollHeight - cx.clientHeight) * Math.max(0, t / l.duracao);
+  }
+  if (s.pontos) {
+    s.analise.getFloatTimeDomainData(s.buf);
+    // Só a letra sem vídeo marca o tempo do cantor; no vídeo, o arranjo pode ser outro.
+    const valeVerso = s.soLetra && l?.marcada && s.verso >= 0 && l.versos[s.verso].texto;
+    const a = s.pontos.amostra(s.buf, s.ctx.sampleRate, valeVerso ? s.verso : -1);
+    $("nivel").style.transform = `scaleX(${limitar((a.db + 60) / 50)})`;
+  }
+  if (s.soLetra && l) {
+    const fim = Math.max(l.duracao, l.marcada ? l.versos.at(-1).em + 5 : 0);
+    if (t >= fim) finalizar();
+  }
+}
+function rolarPara(p) {
+  if (!p) return;
+  const cx = $("letra");
+  cx.scrollTo({ top: p.offsetTop - cx.clientHeight * 0.35, behavior: calmo ? "auto" : "smooth" });
+}
+
+function falar(s) {
+  if (!s.tocando) return;
+  const calado = s.pontos && s.pontos.vozRecente < 0.08;
+  let f;
+  do f = sortear(calado ? FRASES.silencio : FRASES.cantando); while (f === $("frase").textContent);
+  $("frase").textContent = f;
+}
+
+function pausar() {
+  const s = show;
+  if (!s) return;
+  if (s.soLetra) {
+    if (!s.letra) return;
+    if (s.tocando) { s.acumulado = tempo(s); s.tocando = false; }
+    else { s.inicio = performance.now(); s.tocando = true; }
+    $("pausar").textContent = s.tocando ? "Pausar" : "Continuar";
+  } else if (s.video?.getPlayerState) s.tocando ? s.video.pauseVideo() : s.video.playVideo();
+}
+
+/* ---------- Resultado ---------- */
+function finalizar() {
+  const s = show;
+  if (!s) return;
+  const { m, nome, pontos } = s;
+  const cantou = s.soLetra ? tempo(s) > 20 : (s.video?.getCurrentTime?.() || 0) > 20;
+  // 20 amostras por segundo: menos de 20 s ouvidos não dá para avaliar.
+  const vale = pontos && pontos.total >= 400;
+  encerrarShow();
+  if (!cantou && !vale) { voltar(); return; }
+
+  const total = guardado.ler("cantadas", 0) + 1;
+  guardado.gravar("cantadas", total);
+  $("r-quem").textContent = `${nome} cantou ${m.titulo}`;
+  $("r-detalhes").replaceChildren();
+  let meta;
+  if (vale) {
+    const r = pontos.resultado();
+    contarNota(r.nota);
+    $("r-frase").textContent = sortear(FRASES.final.find(([min]) => r.nota >= min)[1]);
+    $("r-detalhes").append(...[["Participação", r.participacao], ["Afinação", r.afinacao], ["Energia", r.energia]].map(([n, v]) => {
+      const barra = el("i"); barra.style.width = v + "%";
+      return el("div", {}, el("dt", { textContent: n }), el("dd", { className: "faixa" }, barra), el("dd", { textContent: v }));
+    }));
+    const antes = guardado.ler("ranking", []);
+    const recorde = antes.filter((x) => x.titulo === m.titulo).reduce((a, x) => Math.max(a, x.nota), -1);
+    guardado.gravar("ranking", [...antes, { nome, titulo: m.titulo, nota: r.nota }].sort((a, b) => b.nota - a.nota).slice(0, 10));
+    meta = recorde >= 0 && r.nota > recorde ? `Novo recorde nesta música! O anterior era ${recorde}.`
+      : recorde >= 0 && r.nota < recorde ? `O recorde desta música é ${recorde}. Dá para buscar!`
+      : !antes.length || r.nota > antes[0].nota ? "Você está em primeiro lugar no ranking!" : "";
+  } else {
+    $("r-nota").textContent = "";
+    $("r-frase").textContent = pontos ? "Cantou pouquinho! Fique pelo menos 20 segundos no palco para ganhar nota." : sortear(FRASES.semNota);
+  }
+  const falta = 5 - (total % 5);
+  $("r-meta").textContent = meta || (falta === 5 ? `${total} músicas cantadas. Que fôlego!`
+    : `${falta === 1 ? "Falta 1 música" : `Faltam ${falta} músicas`} para você chegar a ${total + falta} cantadas.`);
+  const proxima = sortear(todas().filter((x) => x !== m && x.codigo !== m.codigo));
+  $("r-proxima").textContent = `Próxima: ${proxima.titulo}`;
+  $("r-proxima").onclick = () => abrirPalco(proxima);
+  $("r-denovo").onclick = () => abrirPalco(m);
+  $("resultado").showModal();
+}
+
+function contarNota(nota) {
+  const alvo = $("r-nota");
+  if (calmo) { alvo.textContent = nota; return; }
+  const t0 = performance.now(), dura = 1600;
+  const id = setInterval(() => {
+    const p = Math.min(1, (performance.now() - t0) / dura);
+    alvo.textContent = Math.round(nota * (1 - (1 - p) ** 3));
+    if (p === 1) { clearInterval(id); fanfarra(nota); }
+  }, 40);
+}
+function fanfarra(nota) {
+  try {
+    const c = new AudioContext();
+    const notas = nota >= 75 ? [523, 659, 784, 1047] : nota >= 40 ? [523, 659, 784] : [440, 523];
+    notas.forEach((f, i) => {
+      const o = new OscillatorNode(c, { frequency: f, type: "triangle" }), g = new GainNode(c, { gain: 0 });
+      const t = c.currentTime + i * 0.13;
+      g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + (i === notas.length - 1 ? 0.9 : 0.25));
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + 1);
+    });
+    setTimeout(() => c.close(), 2500);
+  } catch { /* sem som */ }
+}
+
+/* ---------- Busca e cadastro ---------- */
+async function buscar(ev) {
+  ev.preventDefault();
+  const texto = $("campo").value.trim();
+  estilo = "Todos";
+  const achadas = mostrarCatalogo();
+  if (!texto) return;
+  const porCodigo = todas().find((m) => String(m.codigo) === texto);
+  if (porCodigo) return abrirPalco(porCodigo);
+  if (achadas.length) $("lista").scrollIntoView({ block: "center", behavior: calmo ? "auto" : "smooth" });
+  $("extra").hidden = false;
+  $("lista-extra").replaceChildren();
+  $("extra-aviso").textContent = "Procurando letras...";
+  try {
+    const r = await buscarLrclib({ q: texto });
+    if ($("campo").value.trim() !== texto) return;
+    const vistos = new Set();
+    const musicas = r.filter((x) => {
+      const k = normal(x.trackName + "|" + x.artistName);
+      if (vistos.has(k) || x.instrumental || !(x.syncedLyrics || x.plainLyrics)) return false;
+      return vistos.add(k);
+    }).slice(0, 12).map((x) => ({ titulo: x.trackName, artista: x.artistName, estilo: "Letra", videos: [], letra: converterLetra(x) }));
+    $("extra-aviso").replaceChildren(musicas.length ? "Estas vêm só com a letra. Para ter vídeo, " : "Nenhuma letra encontrada. Você pode ",
+      el("a", { href: "https://www.youtube.com/results?search_query=" + encodeURIComponent("karaoke " + texto), target: "_blank", rel: "noopener", textContent: "procurar o karaokê no YouTube", style: "color:var(--luz)" }),
+      " e colar o link em Adicionar música.");
+    $("lista-extra").replaceChildren(...musicas.map(itemMusica));
+  } catch {
+    $("extra-aviso").textContent = "A base de letras não respondeu. Tente de novo em instantes.";
+  }
+}
+
+function idYoutube(link) {
+  return link.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})(?![\w-])/)?.[1] || null;
+}
+function adicionar(ev) {
+  ev.preventDefault();
+  const f = ev.target, link = f.elements.link.value.trim(), id = idYoutube(link);
+  if (link && !id) { $("add-aviso").textContent = "Esse link não parece ser de um vídeo do YouTube."; return; }
+  const codigo = Math.max(9000, ...minhas.map((m) => m.codigo)) + 1;
+  minhas.push({ codigo, titulo: f.elements.titulo.value.trim(), artista: f.elements.artista.value.trim(), estilo: "Minhas músicas", videos: id ? [id] : [] });
+  guardado.gravar("minhas", minhas);
+  f.reset();
+  $("campo").value = ""; estilo = "Todos";
+  mostrarCatalogo();
+  $("add-aviso").textContent = `Adicionada neste aparelho com o código ${codigo}.`;
+}
+
+$("campo").addEventListener("input", () => { $("extra").hidden = true; mostrarCatalogo(); });
+$("busca").addEventListener("submit", buscar);
+$("adicionar").addEventListener("submit", adicionar);
+$("sortear").onclick = () => abrirPalco(sortear(CATALOGO));
+$("comecar").addEventListener("submit", comecar);
+$("sair").onclick = voltar;
+$("pausar").onclick = pausar;
+$("finalizar").onclick = finalizar;
+$("so-letra").onchange = (e) => $("cena").classList.toggle("sem-video", e.target.checked);
+$("ajuste").onclick = (e) => { if (show && e.target.dataset.ajuste) show.ajuste += +e.target.dataset.ajuste; };
+$("r-catalogo").onclick = () => $("resultado").close();
+$("resultado").addEventListener("close", () => { if (!show) voltar(); });
+
+mostrarCatalogo();
+mostrarRanking();

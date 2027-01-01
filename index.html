@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Solta a Voz Karaokê</title>
+<meta name="description" content="Karaokê com vídeos do YouTube, letras, pontuação e ranking.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎤</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="inicio">
+  <header class="topo">
+    <h1>Solta <br>a Voz</h1>
+    <div class="chamada">
+      <p id="saudacao">Escolha a música, ligue o microfone e cante. A nota sai no final.</p>
+      <form id="busca" role="search">
+        <label for="campo">Código, música ou artista</label>
+        <div class="linha">
+          <input id="campo" type="search" autocomplete="off" placeholder="1001 ou Evidências">
+          <button class="principal" type="submit">Buscar</button>
+        </div>
+      </form>
+      <button id="sortear" type="button">Escolha por mim</button>
+    </div>
+  </header>
+
+  <div class="colunas">
+    <section aria-labelledby="t-catalogo">
+      <h2 id="t-catalogo">Catálogo</h2>
+      <div id="estilos" class="estilos" role="group" aria-label="Filtrar por estilo"></div>
+      <ul id="lista" class="lista"></ul>
+      <div id="extra" hidden>
+        <h2>Outras músicas</h2>
+        <p id="extra-aviso" role="status"></p>
+        <ul id="lista-extra" class="lista"></ul>
+      </div>
+    </section>
+
+    <aside>
+      <section aria-labelledby="t-ranking">
+        <h2 id="t-ranking">Ranking</h2>
+        <ol id="ranking" class="ranking"></ol>
+      </section>
+      <section aria-labelledby="t-add">
+        <h2 id="t-add">Adicionar música</h2>
+        <form id="adicionar">
+          <label>Música <input name="titulo" required maxlength="80"></label>
+          <label>Artista <input name="artista" required maxlength="80"></label>
+          <label>Link do YouTube (opcional) <input name="link" placeholder="https://www.youtube.com/watch?v=..."></label>
+          <button type="submit">Adicionar</button>
+          <p id="add-aviso" role="status"></p>
+        </form>
+      </section>
+    </aside>
+  </div>
+  <footer>Vídeos do YouTube, dos respectivos canais. Letras da base aberta LRCLIB. O som do microfone é analisado no seu aparelho e não é gravado.</footer>
+</main>
+
+<main id="palco" hidden>
+  <header class="barra">
+    <button id="sair" type="button">Voltar</button>
+    <div><strong id="p-titulo"></strong> <span id="p-artista"></span></div>
+  </header>
+  <div id="cena" class="cena">
+    <div id="tela" class="tela"><div id="player"></div></div>
+    <section id="letra-area" class="letra-area" aria-label="Letra">
+      <div id="letra" class="letra" tabindex="0"></div>
+      <div id="ajuste" class="ajuste" hidden>
+        <span>Letra fora do tempo?</span>
+        <button type="button" data-ajuste="1">Adiantar 1s</button>
+        <button type="button" data-ajuste="-1">Atrasar 1s</button>
+      </div>
+    </section>
+  </div>
+  <div id="preparo" class="painel">
+    <form id="comecar">
+      <label>Quem vai cantar? <input id="nome" maxlength="24" autocomplete="nickname" placeholder="Seu nome"></label>
+      <label class="marca"><input id="usar-mic" type="checkbox" checked> Usar microfone e valer nota</label>
+      <label class="marca" id="op-letra"><input id="so-letra" type="checkbox"> Só a letra, sem vídeo</label>
+      <button class="principal" type="submit">Começar a cantar</button>
+    </form>
+    <p class="dica">Com fone de ouvido a nota fica mais justa: o microfone ouve só você, sem a música.</p>
+  </div>
+  <div id="controles" class="painel" hidden>
+    <div class="medidor" aria-hidden="true"><i id="nivel"></i></div>
+    <p id="frase" role="status"></p>
+    <div class="linha">
+      <button id="pausar" type="button">Pausar</button>
+      <button id="finalizar" class="principal" type="button">Terminar e ver nota</button>
+    </div>
+  </div>
+</main>
+
+<dialog id="resultado" aria-labelledby="r-frase">
+  <p id="r-quem"></p>
+  <div id="r-nota" class="placar"></div>
+  <p id="r-frase" class="r-frase"></p>
+  <dl id="r-detalhes"></dl>
+  <p id="r-meta"></p>
+  <div class="acoes">
+    <button id="r-proxima" class="principal" type="button"></button>
+    <button id="r-denovo" type="button">Cantar de novo</button>
+    <button id="r-catalogo" type="button">Ver catálogo</button>
+  </div>
+</dialog>
+
+<script src="songs.js"></script>
+<script src="score.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
