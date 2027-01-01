@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 
@@ -51,6 +51,13 @@
       <section aria-labelledby="t-ranking">
         <h2 id="t-ranking">Ranking</h2>
         <ol id="ranking" class="ranking"></ol>
+      </section>
+      <section aria-labelledby="t-pasta">
+        <h2 id="t-pasta">Cantar sem internet</h2>
+        <p>Toca as músicas de uma pasta deste computador. Nada é enviado para a internet.</p>
+        <button id="pasta-abrir" type="button">Escolher a pasta</button>
+        <input id="pasta-campo" type="file" webkitdirectory multiple hidden aria-label="Pasta de músicas">
+        <p id="pasta-aviso" role="status"></p>
       </section>
       <section aria-labelledby="t-add">
         <h2 id="t-add">Adicionar música</h2>
@@ -155,12 +162,13 @@
   </div>
 </dialog>
 
-<script src="songs.js?v=21"></script>
-<script src="sincronia.js?v=21"></script>
-<script src="score.js?v=21"></script>
-<script src="letra.js?v=21"></script>
-<script src="camera.js?v=21"></script>
-<script src="app.js?v=21"></script>
-<script src="extras.js?v=21"></script>
+<script src="songs.js?v=22"></script>
+<script src="sincronia.js?v=22"></script>
+<script src="score.js?v=22"></script>
+<script src="letra.js?v=22"></script>
+<script src="camera.js?v=22"></script>
+<script src="app.js?v=22"></script>
+<script src="extras.js?v=22"></script>
+<script src="offline.js?v=22"></script>
 </body>
 </html>

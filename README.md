@@ -10,6 +10,10 @@ Karaokê que roda no navegador, com vídeos do YouTube, letras, pontuação pelo
 
 Sem vídeo disponível, a música abre só com a letra. A busca também encontra letras fora do catálogo.
 
+## Sem internet
+
+Abra o site uma vez com internet, no Chrome ou no Edge. Depois disso ele abre sozinho sem conexão. Em "Cantar sem internet", escolha uma pasta do computador com áudio ou vídeo (mp3, m4a, wav, ogg, mp4, webm). Uma letra com tempo no mesmo nome do arquivo (`Artista - Música.lrc`) aparece com a bolinha. Os arquivos não saem do aparelho. Os vídeos do YouTube precisam de internet.
+
 ## Sem propaganda
 
 A música toca dentro do karaokê. Quem assina o YouTube Premium e está com a conta aberta no navegador não deve ver anúncio. Se aparecer, libere os cookies de terceiros para este site nas configurações do navegador.

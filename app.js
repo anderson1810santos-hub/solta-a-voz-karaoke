@@ -22,13 +22,17 @@ const guardado = {
 let minhas = guardado.ler("minhas", []);
 let estilo = "Sucessos"; // o catálogo abre pelos mais pedidos
 const ehSucesso = (m) => m.codigo >= 1041 && m.codigo < 9000 || m.codigo === 1001 || m.codigo === 1005;
-const todas = () => [...CATALOGO, ...minhas];
+let locais = []; // músicas de uma pasta do computador (offline.js)
+const todas = () => [...CATALOGO, ...minhas, ...locais];
+const temSom = (m) => !!(m.videos.length || m.local);
+// Sem internet, só dá para sugerir o que está na pasta.
+const paraSortear = () => navigator.onLine || !locais.length ? CATALOGO : locais;
 
 function itemMusica(m) {
   const b = el("button", { type: "button", className: "musica", onclick: () => abrirPalco(m) },
     el("span", { className: "cod", textContent: m.codigo || "Letra" }),
-    el("span", {}, el("b", { textContent: m.titulo }), el("small", { textContent: m.artista + (m.videos.length ? "" : " (só letra, sem som)") })),
-    el("span", { className: "tipo", textContent: m.videos.length ? m.estilo : "" }));
+    el("span", {}, el("b", { textContent: m.titulo }), el("small", { textContent: m.artista + (temSom(m) ? "" : " (só letra, sem som)") })),
+    el("span", { className: "tipo", textContent: temSom(m) ? m.estilo : "" }));
   return el("li", {}, b);
 }
 
@@ -85,6 +89,7 @@ function lerLrc(texto) {
 
 async function acharLetra(m) {
   if (m.letra) return m.letra;
+  if (m.local) return letraLocal(m);
   const certa = SINCRONIA[m.codigo]?.[0]; // letra já conferida com o vídeo
   if (certa) {
     try {
@@ -117,17 +122,17 @@ function abrirPalco(m) {
   $("preparo").hidden = false; $("controles").hidden = true;
   $("p-titulo").textContent = m.titulo; $("p-artista").textContent = m.artista;
   $("nome").value = guardado.ler("nome", "");
-  $("so-letra").checked = !m.videos.length;
+  $("so-letra").checked = !temSom(m);
   $("op-letra").hidden = !m.videos.length;
   $("tela").replaceChildren(el("div", { id: "player" }));
-  $("cena").classList.toggle("sem-video", !m.videos.length);
+  $("cena").classList.toggle("sem-video", !m.videos.length && !m.temImagem);
   mostrarLetra(!!m.semLetra);
-  $("sem-som").hidden = !!m.videos.length;
+  $("sem-som").hidden = temSom(m);
   $("sem-som").reset();
   $("som-aviso").textContent = "";
   $("som-busca").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(`karaoke ${m.titulo.replace(/\(.*?\)/g, "")} ${m.artista}`);
-  $("iniciar").textContent = m.videos.length ? "Começar a cantar" : "Cantar sem som, só com a letra";
-  $("iniciar").classList.toggle("principal", !!m.videos.length);
+  $("iniciar").textContent = temSom(m) ? "Começar a cantar" : "Cantar sem som, só com a letra";
+  $("iniciar").classList.toggle("principal", temSom(m));
   $("p-compartilhar").hidden = !CATALOGO.includes(m);
   montarCenario(m);
   scrollTo(0, 0);
@@ -137,7 +142,8 @@ function abrirPalco(m) {
     if (show !== s) return;
     s.letra = l;
     if (l) desenharLetra(l);
-    else avisoLetra(m.videos.length ? "Não achamos a letra separada desta música. Acompanhe pela letra do vídeo."
+    else avisoLetra(m.local ? "Esta música não tem letra guardada. Dá para cantar só com o som."
+      : m.videos.length ? "Não achamos a letra separada desta música. Acompanhe pela letra do vídeo."
       : l === null ? "Não achamos a letra desta música." : "A base de letras não respondeu. Volte e tente de novo.");
   });
 }
@@ -164,7 +170,7 @@ function desenharLetra(l) {
     $("letra").replaceChildren(...l.versos.map(linhaVerso), bola);
   } else $("letra").replaceChildren(...l.versos.map((v) => el("p", { textContent: v.texto })));
   $("letra").scrollTop = 0;
-  $("ajuste").hidden = !l.marcada || !show.m.videos.length || $("so-letra").checked;
+  $("ajuste").hidden = !l.marcada || !temSom(show.m) || $("so-letra").checked;
 }
 
 function encerrarShow() {
@@ -227,7 +233,7 @@ async function comecar(ev) {
   s.comecou = true;
   s.nome = $("nome").value.trim() || "Artista misterioso";
   guardado.gravar("nome", $("nome").value.trim());
-  const soLetra = $("so-letra").checked || !s.m.videos.length;
+  const soLetra = !s.m.local && ($("so-letra").checked || !s.m.videos.length);
   if ($("usar-mic").checked) await ligarMicrofone(s);
   if (show !== s) return;
   guardado.gravar("usarCamera", $("usar-camera").checked);
@@ -245,7 +251,7 @@ async function comecar(ev) {
   s.relogio = setInterval(() => passo(s), 50);
   s.falas = setInterval(() => falar(s), 18000);
   animarLetra(s);
-  if (soLetra) await tocarLetra(s); else await tocarVideo(s);
+  await (soLetra ? tocarLetra(s) : s.m.local ? tocarArquivo(s) : tocarVideo(s));
 }
 
 async function tocarLetra(s) {
@@ -290,7 +296,7 @@ async function tocarVideo(s) {
   });
 }
 // Cada vídeo tem a sua abertura: o acerto feito à mão soma com o de sincronia.js e fica guardado por vídeo, neste aparelho.
-const chaveAjuste = (s) => s.m.videos[s.tentativa];
+const chaveAjuste = (s) => s.m.local ? "pasta/" + s.m.local : s.m.videos[s.tentativa];
 function acertarLetra(s, ajuste) {
   s.ajuste = ajuste;
   guardado.gravar("ajustes2", { ...guardado.ler("ajustes2", {}), [chaveAjuste(s)]: Math.round(ajuste * 10) / 10 });
@@ -422,7 +428,7 @@ function finalizar() {
   const falta = 5 - (total % 5);
   $("r-meta").textContent = meta || (falta === 5 ? `${total} músicas cantadas. Que fôlego!`
     : `${falta === 1 ? "Falta 1 música" : `Faltam ${falta} músicas`} para você chegar a ${total + falta} cantadas.`);
-  const proxima = sortear(todas().filter((x) => x !== m && x.codigo !== m.codigo));
+  const proxima = sortear(m.local && locais.length > 1 ? locais.filter((x) => x !== m) : paraSortear().filter((x) => x.codigo !== m.codigo)) || m;
   $("r-proxima").textContent = `Próxima: ${proxima.titulo}`;
   $("r-proxima").onclick = () => abrirPalco(proxima);
   $("r-denovo").onclick = () => abrirPalco(m);
@@ -525,7 +531,7 @@ $("campo").addEventListener("input", () => { $("extra").hidden = true; mostrarCa
 $("busca").addEventListener("submit", buscar);
 $("adicionar").addEventListener("submit", adicionar);
 $("sem-som").addEventListener("submit", usarVideo);
-$("sortear").onclick = () => abrirPalco(sortear(CATALOGO));
+$("sortear").onclick = () => abrirPalco(sortear(paraSortear()));
 $("comecar").addEventListener("submit", comecar);
 $("sair").onclick = voltar;
 $("ver-letra").onclick = () => mostrarLetra(!$("cena").classList.contains("com-letra"));
