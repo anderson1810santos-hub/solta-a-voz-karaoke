@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -64,7 +64,7 @@
       </section>
     </aside>
   </div>
-  <footer>Vídeos do YouTube, dos respectivos canais. Letras da base aberta LRCLIB. O som do microfone é analisado no seu aparelho e não é gravado.</footer>
+  <footer>Vídeos do YouTube, dos respectivos canais. Letras da base aberta LRCLIB. O som do microfone e a imagem da câmera são analisados no seu aparelho e não são gravados.</footer>
 </main>
 
 <main id="palco" hidden>
@@ -83,6 +83,14 @@
     </form>
   <div id="cena" class="cena">
     <div id="tela" class="tela"><div id="player"></div></div>
+  <div id="camera" class="camera" hidden>
+    <video id="espelho" muted playsinline aria-label="Imagem de quem está cantando"></video>
+    <div>
+      <p><b>Empolgação</b></p>
+      <div class="medidor" aria-hidden="true"><i id="agito"></i></div>
+      <p>Dance, pule, chame a plateia! Vale até 10 pontos extras. A imagem não é gravada.</p>
+    </div>
+  </div>
     <section id="letra-area" class="letra-area" aria-label="Letra">
       <div id="letra" class="letra" tabindex="0"></div>
       <div id="ajuste" class="ajuste" hidden>
@@ -97,6 +105,7 @@
     <form id="comecar">
       <label>Quem vai cantar? <input id="nome" maxlength="24" autocomplete="nickname" placeholder="Seu nome"></label>
       <label class="marca"><input id="usar-mic" type="checkbox" checked> Usar microfone e valer nota</label>
+      <label class="marca"><input id="usar-camera" type="checkbox"> Usar câmera e ganhar bônus por dançar</label>
       <label class="marca" id="op-letra"><input id="so-letra" type="checkbox"> Só a letra, sem vídeo</label>
       <button id="iniciar" class="principal" type="submit">Começar a cantar</button>
     </form>
@@ -144,10 +153,11 @@
   </div>
 </dialog>
 
-<script src="songs.js?v=5"></script>
-<script src="score.js?v=5"></script>
-<script src="letra.js?v=5"></script>
-<script src="app.js?v=5"></script>
-<script src="extras.js?v=5"></script>
+<script src="songs.js?v=6"></script>
+<script src="score.js?v=6"></script>
+<script src="letra.js?v=6"></script>
+<script src="camera.js?v=6"></script>
+<script src="app.js?v=6"></script>
+<script src="extras.js?v=6"></script>
 </body>
 </html>

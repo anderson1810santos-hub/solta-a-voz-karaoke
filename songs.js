@@ -118,6 +118,16 @@ const FRASES = {
     "Continua assim, está ótimo!",
     "Canta com o coração!",
   ],
+  dancando: [
+    "Olha esse gingado!",
+    "Que dança! Ninguém fica parado!",
+    "Show completo: canta e dança!",
+  ],
+  parado: [
+    "Solta o corpo! A câmera está esperando a sua dança.",
+    "Bora mexer! Dançar vale ponto extra.",
+    "Joga a mão para cima!",
+  ],
   silencio: [
     "Cadê essa voz? Chega mais perto do microfone!",
     "Não precisa ter vergonha, canta com a gente!",

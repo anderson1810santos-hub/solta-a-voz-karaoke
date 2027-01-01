@@ -157,6 +157,7 @@ function encerrarShow() {
   clearInterval(show.relogio); clearInterval(show.falas);
   show.mic?.getTracks().forEach((t) => t.stop());
   show.ctx?.close();
+  desligarCamera(show);
   try { show.video?.destroy(); } catch { /* player ainda carregando */ }
   show = null;
 }
@@ -204,11 +205,15 @@ async function comecar(ev) {
   const soLetra = s.externo || $("so-letra").checked || !s.m.videos.length;
   if ($("usar-mic").checked) await ligarMicrofone(s);
   if (show !== s) return;
+  guardado.gravar("camera", $("usar-camera").checked);
+  if ($("usar-camera").checked) await ligarCamera(s);
+  if (show !== s) return;
   $("preparo").hidden = true; $("controles").hidden = false;
   $("pausar").textContent = "Pausar";
   $("nivel").style.transform = "";
   $("finalizar").textContent = s.pontos ? "Terminar e ver nota" : "Terminar";
   $("frase").textContent = s.semMic ? "Sem microfone, não vale nota. Permita o microfone ou abra este site no Chrome."
+    : s.semCamera ? "Sem acesso à câmera. Sua voz continua valendo nota!"
     : `Agora no palco: ${s.nome}!`;
   s.relogio = setInterval(() => passo(s), 50);
   s.falas = setInterval(() => falar(s), 18000);
@@ -314,7 +319,9 @@ function falar(s) {
   if (!s.tocando) return;
   const calado = s.pontos && s.pontos.vozRecente < 0.08;
   let f;
-  do f = sortear(calado ? FRASES.silencio : FRASES.cantando); while (f === $("frase").textContent);
+  const e = s.empolgacao, danca = e && e.total > 100 && Math.random() < 0.5;
+  const lista = calado ? FRASES.silencio : danca ? (e.recente > 0.3 ? FRASES.dancando : FRASES.parado) : FRASES.cantando;
+  do f = sortear(lista); while (f === $("frase").textContent);
   $("frase").textContent = f;
 }
 
@@ -337,6 +344,8 @@ function finalizar() {
   const s = show;
   if (!s) return;
   const { m, nome, pontos } = s;
+  const agito = s.empolgacao?.total >= 200 ? s.empolgacao.nota() : null;
+  const bonus = Math.round((agito ?? 0) / 10); // dançar só soma, nunca tira ponto
   const cantou = s.soLetra ? tempo(s) > 20 : (s.video?.getCurrentTime?.() || 0) > 20;
   // 20 amostras por segundo: menos de 20 s ouvidos não dá para avaliar.
   const vale = pontos && pontos.total >= 400;
@@ -348,14 +357,16 @@ function finalizar() {
   $("r-quem").textContent = `${nome} cantou ${m.titulo}`;
   $("r-detalhes").replaceChildren();
   let meta;
+  const barras = (itens) => $("r-detalhes").append(...itens.map(([n, v]) => {
+    const barra = el("i"); barra.style.width = v + "%";
+    return el("div", {}, el("dt", { textContent: n }), el("dd", { className: "faixa" }, barra), el("dd", { textContent: v }));
+  }));
   if (vale) {
     const r = pontos.resultado();
+    r.nota = Math.min(100, r.nota + bonus);
     contarNota(r.nota);
     $("r-frase").textContent = sortear(FRASES.final.find(([min]) => r.nota >= min)[1]);
-    $("r-detalhes").append(...[["Participação", r.participacao], ["Afinação", r.afinacao], ["Energia", r.energia]].map(([n, v]) => {
-      const barra = el("i"); barra.style.width = v + "%";
-      return el("div", {}, el("dt", { textContent: n }), el("dd", { className: "faixa" }, barra), el("dd", { textContent: v }));
-    }));
+    barras([["Participação", r.participacao], ["Afinação", r.afinacao], ["Energia", r.energia]]);
     const antes = guardado.ler("ranking", []);
     const recorde = antes.filter((x) => x.titulo === m.titulo).reduce((a, x) => Math.max(a, x.nota), -1);
     guardado.gravar("ranking", [...antes, { nome, titulo: m.titulo, nota: r.nota }].sort((a, b) => b.nota - a.nota).slice(0, 10));
@@ -366,6 +377,7 @@ function finalizar() {
     $("r-nota").textContent = "";
     $("r-frase").textContent = pontos ? "Cantou pouquinho! Fique pelo menos 20 segundos no palco para ganhar nota." : sortear(FRASES.semNota);
   }
+  if (agito !== null) barras([[vale ? `Empolgação (bônus +${bonus})` : "Empolgação", agito]]);
   const falta = 5 - (total % 5);
   $("r-meta").textContent = meta || (falta === 5 ? `${total} músicas cantadas. Que fôlego!`
     : `${falta === 1 ? "Falta 1 música" : `Faltam ${falta} músicas`} para você chegar a ${total + falta} cantadas.`);
@@ -491,5 +503,6 @@ $("ajuste").onclick = (e) => { if (show && e.target.dataset.ajuste) show.ajuste 
 $("r-catalogo").onclick = () => $("resultado").close();
 $("resultado").addEventListener("close", () => { if (!show) voltar(); });
 
+$("usar-camera").checked = guardado.ler("camera", false);
 mostrarCatalogo();
 mostrarRanking();

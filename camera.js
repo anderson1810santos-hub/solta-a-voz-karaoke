@@ -1,0 +1,57 @@
+"use strict";
+// Mostra quem canta e mede a empolgação pela quantidade de movimento na imagem.
+// Tudo acontece no aparelho: nenhum quadro é gravado nem enviado.
+
+class Empolgacao {
+  constructor() { this.total = 0; this.soma = 0; this.recente = 0; this.antes = null; }
+  // rgba: quadro pequeno. Devolve o nível de movimento de 0 a 1.
+  quadro(rgba) {
+    const n = rgba.length / 4, cinza = new Float32Array(n);
+    for (let i = 0; i < n; i++) cinza[i] = rgba[i * 4] * 0.3 + rgba[i * 4 + 1] * 0.59 + rgba[i * 4 + 2] * 0.11;
+    const antes = this.antes;
+    this.antes = cinza;
+    if (!antes) return 0;
+    // A luz da tela e o ajuste automático da câmera mudam a imagem toda: desconta essa parte.
+    let luz = 0;
+    for (let i = 0; i < n; i++) luz += cinza[i] - antes[i];
+    luz /= n;
+    let mexeu = 0;
+    for (let i = 0; i < n; i++) if (Math.abs(cinza[i] - antes[i] - luz) > 20) mexeu++;
+    const nivel = limitar((mexeu / n - 0.01) / 0.14);
+    this.total++;
+    this.soma += nivel;
+    this.recente += (nivel - this.recente) * 0.05;
+    return nivel;
+  }
+  // Ninguém dança sem parar: metade do tempo em movimento forte já vale 100.
+  nota() { return Math.round(100 * limitar(this.soma / Math.max(1, this.total) / 0.5)); }
+}
+
+async function ligarCamera(s) {
+  try {
+    const fluxo = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" } });
+    if (show !== s) { fluxo.getTracks().forEach((t) => t.stop()); return; }
+    s.camera = fluxo;
+    s.empolgacao = new Empolgacao();
+    $("espelho").srcObject = fluxo;
+    $("espelho").play().catch(() => { /* o navegador retoma sozinho */ });
+    $("camera").hidden = false;
+    const c = el("canvas", { width: 64, height: 48 }).getContext("2d", { willReadFrequently: true });
+    s.olho = setInterval(() => {
+      if (!s.tocando || $("espelho").readyState < 2) return;
+      c.drawImage($("espelho"), 0, 0, 64, 48);
+      s.empolgacao.quadro(c.getImageData(0, 0, 64, 48).data);
+      $("agito").style.transform = `scaleX(${limitar(s.empolgacao.recente * 1.6)})`;
+    }, 100);
+  } catch {
+    if (show === s) s.semCamera = true;
+  }
+}
+
+function desligarCamera(s) {
+  clearInterval(s.olho);
+  s.camera?.getTracks().forEach((t) => t.stop());
+  $("espelho").srcObject = null;
+  $("agito").style.transform = "";
+  $("camera").hidden = true;
+}
