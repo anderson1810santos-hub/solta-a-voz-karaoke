@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 
@@ -20,6 +20,11 @@
 <div id="mural" aria-hidden="true"></div>
 <main id="inicio">
   <header class="topo">
+    <div class="luzes" aria-hidden="true">
+      <div class="globo g-esq"><i></i><canvas></canvas></div>
+      <div class="globo g-meio"><i></i><canvas data-sentido="-1"></canvas></div>
+      <div class="globo g-dir"><i></i><canvas data-sentido="-1"></canvas></div>
+    </div>
     <h1>Solta <br><span>a Voz</span></h1>
     <div class="chamada">
       <p id="saudacao">Escolha a música, ligue o microfone e cante. A nota sai no final.</p>
@@ -176,15 +181,16 @@
   </div>
 </dialog>
 
-<script src="songs.js?v=30"></script>
-<script src="sincronia.js?v=30"></script>
-<script src="trechos.js?v=30"></script>
-<script src="score.js?v=30"></script>
-<script src="letra.js?v=30"></script>
-<script src="camera.js?v=30"></script>
-<script src="app.js?v=30"></script>
-<script src="extras.js?v=30"></script>
-<script src="offline.js?v=30"></script>
-<script src="fotos.js?v=30"></script>
+<script src="songs.js?v=31"></script>
+<script src="sincronia.js?v=31"></script>
+<script src="trechos.js?v=31"></script>
+<script src="score.js?v=31"></script>
+<script src="letra.js?v=31"></script>
+<script src="camera.js?v=31"></script>
+<script src="app.js?v=31"></script>
+<script src="extras.js?v=31"></script>
+<script src="offline.js?v=31"></script>
+<script src="fotos.js?v=31"></script>
+<script src="globo.js?v=31"></script>
 </body>
 </html>

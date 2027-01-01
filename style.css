@@ -253,3 +253,27 @@ html { overflow-x: hidden; scroll-padding-top: calc(var(--topo, 0px) + 16px); sc
 #preparo #nome { margin-top: 6px; }
 #preparo #iniciar { min-height: 56px; margin-top: 12px; font-size: 1.2rem; }
 #campo { text-overflow: ellipsis; }
+
+/* Globos espelhados do topo, com fachos que giram e piscam (devagar: menos de 2 vezes por segundo). */
+.luzes { position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); overflow: hidden; pointer-events: none; display: none; }
+.globo { --g: 92px; position: absolute; top: 24px; width: var(--g); height: var(--g); }
+.globo::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 60px; background: #cdbcf0; }
+.globo canvas { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 26px #ff3f8e99, 0 0 50px #4d7dff66; }
+.globo i { position: absolute; inset: -130px; border-radius: 50%; animation: girar 9s linear infinite, piscar 1.3s ease-in-out infinite;
+  background: repeating-conic-gradient(#ff3f8ecc 0 9deg, transparent 13deg 30deg, #4d7dffcc 34deg 43deg, transparent 47deg 64deg, #ffd042b3 68deg 75deg, transparent 79deg 90deg);
+  mask: radial-gradient(closest-side, #000 20%, transparent 92%); }
+.g-esq { left: calc(var(--lado, 230px) / 2 - var(--g) / 2); }
+.g-dir { right: calc(var(--lado, 230px) / 2 - var(--g) / 2 + 8px); }
+.g-dir i, .g-meio i { animation-direction: reverse, normal; animation-delay: 0s, -.65s; }
+.g-meio { --g: 58px; top: 52px; right: calc(var(--lado, 230px) + 34px); display: none; }
+.g-meio i { inset: -80px; animation-delay: 0s, -.3s; }
+@keyframes girar { to { rotate: 1turn; } }
+@keyframes piscar { 0%, 100% { opacity: .95; } 50% { opacity: .2; } }
+@media (min-width: 1240px) { .com-mural .luzes { display: block; } }
+@media (min-width: 1480px) { .luzes { display: block; } .com-mural .g-meio { display: block; } }
+@media (max-width: 860px) {
+  .luzes { display: block; inset: 0 0 auto; height: 150px; }
+  .g-esq { display: none; }
+  .g-dir { right: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { .globo i { animation: none; opacity: .5; } }
