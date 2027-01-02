@@ -125,7 +125,7 @@ async function acharLetra(m) {
   if (certa) {
     try {
       const x = await fetch("https://lrclib.net/api/get/" + certa, { signal: AbortSignal.timeout(12000) });
-      if (x.ok) return converterLetra(await x.json());
+      if (x.ok) return porPalavra(m, converterLetra(await x.json()));
     } catch { /* cai na busca comum */ }
   }
   let r = await buscarLrclib({ track_name: m.titulo, artist_name: m.artista.split(" & ")[0] });
@@ -134,6 +134,20 @@ async function acharLetra(m) {
   r = r.filter((x) => !x.instrumental && (x.syncedLyrics || x.plainLyrics) && normal(x.trackName).includes(alvo));
   r.sort((a, b) => (b.id === certa) - (a.id === certa) || !!b.syncedLyrics - !!a.syncedLyrics || (normal(b.trackName) === alvo) - (normal(a.trackName) === alvo));
   return r[0] ? converterLetra(r[0]) : null;
+}
+// palavras.js guarda só números: a hora de cada palavra, por verso, em centésimos de segundo.
+function porPalavra(m, l) {
+  const medida = typeof PALAVRAS !== "undefined" && PALAVRAS[m.codigo];
+  if (!medida || medida[0] !== l.id || !l.marcada) return l;
+  for (const [i, n] of Object.entries(medida[1])) {
+    const v = l.versos[i], palavras = v?.texto.split(/\s+/).filter(Boolean).length;
+    if (!palavras || n.length !== palavras * 2) continue;
+    let t = 0;
+    const horas = n.map((x) => (t += x) / 100); // cada número é a diferença para o anterior
+    v.marcas = Array.from({ length: palavras }, (_, k) => [horas[2 * k], horas[2 * k + 1]]);
+    v.em = v.marcas[0][0];
+  }
+  return l;
 }
 function converterLetra(x) {
   const versos = x.syncedLyrics ? lerLrc(x.syncedLyrics) : [];
@@ -310,7 +324,7 @@ async function tocarVideo(s) {
   let YT;
   try { YT = await carregarYoutube(); } catch { if (show === s) semVideo(s); return; }
   if (show !== s) return;
-  s.ajuste = guardado.ler("ajustes2", {})[chaveAjuste(s)] || 0;
+  s.ajuste = guardado.ler("ajustes3", {})[chaveAjuste(s)] || 0;
   s.video = new YT.Player("player", {
     videoId: s.m.videos[0],
     // Este endereco reconhece a conta conectada; o "nocookie" mostraria anuncio ate para quem e Premium.
@@ -330,7 +344,7 @@ async function tocarVideo(s) {
         if (show !== s) return;
         s.tocando = false;
         const proximo = s.m.videos[++s.tentativa];
-        if (proximo) { s.ajuste = guardado.ler("ajustes2", {})[proximo] || 0; $("frase").textContent = "Esse vídeo saiu do ar. Trocando pelo reserva..."; s.video.loadVideoById(proximo); }
+        if (proximo) { s.ajuste = guardado.ler("ajustes3", {})[proximo] || 0; $("frase").textContent = "Esse vídeo saiu do ar. Trocando pelo reserva..."; s.video.loadVideoById(proximo); }
         else semVideo(s);
       },
     },
@@ -340,7 +354,7 @@ async function tocarVideo(s) {
 const chaveAjuste = (s) => s.m.local ? "pasta/" + s.m.local : s.m.videos[s.tentativa];
 function acertarLetra(s, ajuste) {
   s.ajuste = ajuste;
-  guardado.gravar("ajustes2", { ...guardado.ler("ajustes2", {}), [chaveAjuste(s)]: Math.round(ajuste * 10) / 10 });
+  guardado.gravar("ajustes3", { ...guardado.ler("ajustes3", {}), [chaveAjuste(s)]: Math.round(ajuste * 10) / 10 });
 }
 function semVideo(s) {
   $("frase").textContent = "Vídeo indisponível. Vamos só com a letra!";

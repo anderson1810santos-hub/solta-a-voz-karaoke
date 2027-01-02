@@ -38,9 +38,10 @@ async function listarPasta(dir, caminho = "", nivel = 0) {
 function montarLocais(arquivos) {
   const base = (c) => c.replace(/\.[^.]+$/, "").toLowerCase();
   const letras = new Map(arquivos.filter((a) => /\.lrc$/i.test(a.nome)).map((a) => [base(a.caminho), a.abrir]));
+  const palavras = new Map(arquivos.filter((a) => /\.palavras\.json$/i.test(a.nome)).map((a) => [a.caminho.replace(/\.palavras\.json$/i, "").toLowerCase(), a.abrir]));
   locais = arquivos.filter((a) => TOCA.test(a.nome))
     .map((a) => ({ ...nomeDaMusica(a.nome, a.pasta), estilo: SEM_REDE, videos: [], local: a.caminho,
-      temImagem: /\.(mp4|webm)$/i.test(a.nome), abrir: a.abrir, abrirLetra: letras.get(base(a.caminho)) }))
+      temImagem: /\.(mp4|webm)$/i.test(a.nome), abrir: a.abrir, abrirLetra: letras.get(base(a.caminho)), abrirPalavras: palavras.get(base(a.caminho)) }))
     .sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"));
   locais.forEach((m, i) => { m.codigo = 20001 + i; });
   const comLetra = locais.filter((m) => m.abrirLetra).length;
@@ -102,6 +103,10 @@ function duracaoDoArquivo(arquivo) {
 
 // Primeiro a letra guardada ao lado do arquivo; com internet, procura a da mesma gravação.
 async function letraLocal(m) {
+  if (m.abrirPalavras) try { // hora de cada palavra, medida na voz da gravação
+    const { versos } = JSON.parse(await (await m.abrirPalavras()).text());
+    return { versos: versos.map(([em, texto, marcas]) => ({ em, texto, ...(marcas && { marcas }) })), duracao: 0, marcada: true };
+  } catch { /* arquivo com defeito: usa a letra comum */ }
   if (m.abrirLetra) {
     const texto = await (await m.abrirLetra()).text();
     return converterLetra({ syncedLyrics: texto, plainLyrics: texto });
@@ -120,7 +125,7 @@ async function tocarArquivo(s) {
   let arquivo;
   try { arquivo = await s.m.abrir(); } catch { falhou(); return; }
   if (show !== s) return;
-  s.ajuste = guardado.ler("ajustes2", {})[chaveAjuste(s)] || 0;
+  s.ajuste = guardado.ler("ajustes3", {})[chaveAjuste(s)] || 0;
   const url = URL.createObjectURL(arquivo);
   const a = el(s.m.temImagem ? "video" : "audio", { src: url, playsInline: true });
   $("tela").replaceChildren(a);

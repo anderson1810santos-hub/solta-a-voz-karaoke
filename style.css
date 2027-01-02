@@ -75,6 +75,11 @@ aside { display: grid; gap: 36px; align-content: start; }
 .ranking small { display: block; color: var(--fosco); overflow-wrap: anywhere; }
 #adicionar { display: grid; gap: 12px; }
 #adicionar label { font-weight: 600; font-size: .95rem; }
+.visitas { display: flex; flex-wrap: wrap; gap: 10px; margin: 48px 0 0; }
+.visitas[hidden] { display: none; }
+.visitas span { padding: 8px 16px; border: 1px solid var(--linha); border-radius: 99px; background: var(--mesa); color: var(--fosco); }
+.visitas b { color: var(--luz); }
+.visitas:not([hidden]) + footer { margin-top: 18px; }
 footer { margin-top: 48px; color: var(--fosco); font-size: .9rem; max-width: 70ch; }
 
 #palco { max-width: 1500px; }
