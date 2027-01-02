@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 
@@ -87,7 +87,8 @@
     </aside>
   </div>
   <p id="visitas" class="visitas" aria-label="Visitas ao site" hidden></p>
-  <footer>Vídeos do YouTube, dos respectivos canais. Letras da base aberta LRCLIB. O som do microfone e a imagem da câmera são analisados no seu aparelho. O som não é gravado. As fotos do mural ficam só neste aparelho, e você pode apagar quando quiser. As visitas são contadas sem identificar ninguém.</footer>
+  <p id="v-convite" class="dica" hidden>Você entrou por um convite pessoal: quem convidou vê quando o link é aberto.</p>
+  <footer>Vídeos do YouTube, dos respectivos canais. Letras da base aberta LRCLIB. O som do microfone e a imagem da câmera são analisados no seu aparelho. O som não é gravado. As fotos do mural ficam só neste aparelho, e você pode apagar quando quiser. As visitas são contadas sem nomes; só quem faz um convite pessoal vê que ele foi aberto.</footer>
 </main>
 <div id="lado-esq" class="lateral" aria-hidden="true"></div>
 <div id="lado-dir" class="lateral" aria-hidden="true"></div>
@@ -170,6 +171,10 @@
 <dialog id="convite" aria-labelledby="s-titulo">
   <h2 id="s-titulo"></h2>
   <p>Quem abrir o link j&aacute; pode cantar. N&atilde;o precisa instalar nem criar conta.</p>
+  <form id="c-form" class="linha">
+    <input id="c-nome" maxlength="24" autocomplete="off" placeholder="Para quem? (opcional)" aria-label="Nome de quem vai receber o convite">
+    <button type="submit">Criar convite</button>
+  </form>
   <img id="s-qr" alt="QR code do link para abrir no celular" hidden>
   <div class="linha">
     <input id="s-link" readonly aria-label="Link do karaok&ecirc;">
@@ -178,22 +183,28 @@
   <p id="s-aviso" role="status"></p>
   <div class="acoes">
     <a id="s-zap" class="botao" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+    <button id="s-qr-copiar" type="button" hidden>Copiar QR Code</button>
     <button id="s-fechar" type="button">Fechar</button>
   </div>
+  <section id="c-lista" aria-labelledby="t-convites" hidden>
+    <h3 id="t-convites">Quem j&aacute; abriu o convite</h3>
+    <ul id="c-quem"></ul>
+    <p>Os nomes ficam s&oacute; neste aparelho.</p>
+  </section>
 </dialog>
 
-<script src="songs.js?v=32"></script>
-<script src="sincronia.js?v=32"></script>
-<script src="palavras.js?v=32"></script>
-<script src="trechos.js?v=32"></script>
-<script src="score.js?v=32"></script>
-<script src="letra.js?v=32"></script>
-<script src="camera.js?v=32"></script>
-<script src="app.js?v=32"></script>
-<script src="extras.js?v=32"></script>
-<script src="offline.js?v=32"></script>
-<script src="fotos.js?v=32"></script>
-<script src="globo.js?v=32"></script>
-<script src="visitas.js?v=32"></script>
+<script src="songs.js?v=33"></script>
+<script src="sincronia.js?v=33"></script>
+<script src="palavras.js?v=33"></script>
+<script src="trechos.js?v=33"></script>
+<script src="score.js?v=33"></script>
+<script src="letra.js?v=33"></script>
+<script src="camera.js?v=33"></script>
+<script src="app.js?v=33"></script>
+<script src="extras.js?v=33"></script>
+<script src="offline.js?v=33"></script>
+<script src="fotos.js?v=33"></script>
+<script src="globo.js?v=33"></script>
+<script src="visitas.js?v=33"></script>
 </body>
 </html>

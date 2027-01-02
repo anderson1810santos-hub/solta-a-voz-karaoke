@@ -102,22 +102,33 @@ function carregarQr() {
   });
 }
 
-async function compartilhar(m) {
+let musicaDoConvite = null;
+function compartilhar(m) {
   // Só as músicas do catálogo existem no aparelho de quem recebe o link.
-  const link = m && CATALOGO.includes(m) ? `${SITE}?musica=${m.codigo}` : SITE;
-  const texto = link === SITE ? "Vem cantar no karaokê Solta a Voz!" : `Quero ver você cantar ${m.titulo} no karaokê Solta a Voz!`;
-  $("s-titulo").textContent = link === SITE ? "Chame a turma para cantar" : `Convide para cantar ${m.titulo}`;
+  musicaDoConvite = m && CATALOGO.includes(m) ? m : null;
+  mostrarConvite();
+  listarConvites();
+  $("convite").showModal();
+}
+// Com código, o link é pessoal: dá para saber que foi aberto (visitas.js).
+async function mostrarConvite(codigo) {
+  const m = musicaDoConvite, partes = new URLSearchParams();
+  if (m) partes.set("musica", m.codigo);
+  if (codigo) partes.set("c", codigo);
+  const link = SITE + (partes.size ? "?" + partes : "");
+  const texto = m ? `Quero ver você cantar ${m.titulo} no karaokê Solta a Voz!` : "Vem cantar no karaokê Solta a Voz!";
+  $("s-titulo").textContent = m ? `Convide para cantar ${m.titulo}` : "Chame a turma para cantar";
   $("s-link").value = link;
   $("s-zap").href = "https://wa.me/?text=" + encodeURIComponent(texto + " " + link);
   $("s-aviso").textContent = "";
-  $("s-qr").hidden = true;
-  $("convite").showModal();
+  $("s-qr").hidden = $("s-qr-copiar").hidden = true;
   try {
     await carregarQr();
+    if ($("s-link").value !== link) return; // já trocaram de convite
     const q = window.qrcode(0, "M");
     q.addData(link); q.make();
     $("s-qr").src = q.createDataURL(8, 16);
-    $("s-qr").hidden = false;
+    $("s-qr").hidden = $("s-qr-copiar").hidden = false;
   } catch { /* o link continua funcionando sem o QR */ }
 }
 
@@ -127,6 +138,16 @@ $("s-fechar").onclick = () => $("convite").close();
 $("s-copiar").onclick = async () => {
   try { await navigator.clipboard.writeText($("s-link").value); $("s-aviso").textContent = "Link copiado!"; }
   catch { $("s-link").select(); $("s-aviso").textContent = "Link selecionado. Copie com Ctrl+C."; }
+};
+
+// O WhatsApp não aceita imagem pelo link; copiada, a pessoa cola na conversa.
+$("s-qr-copiar").onclick = async () => {
+  const i = $("s-qr"), c = el("canvas", { width: i.naturalWidth, height: i.naturalHeight });
+  c.getContext("2d").drawImage(i, 0, 0);
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": new Promise((ok) => c.toBlob(ok, "image/png")) })]);
+    $("s-aviso").textContent = "QR Code copiado! Cole na conversa.";
+  } catch { $("s-aviso").textContent = "Não deu para copiar. Segure ou clique com o botão direito no QR Code para salvar."; }
 };
 
 // Link direto para uma música: ?musica=1001

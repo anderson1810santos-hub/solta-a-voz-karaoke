@@ -52,6 +52,14 @@ h1 span { color: var(--luz); text-shadow: 0 0 12px #ff8a1f, 0 0 34px #ff8a1f99; 
 #convite { max-height: calc(100vh - 32px); overflow-y: auto; }
 #convite .linha { margin-top: 16px; }
 #s-qr { display: block; width: 220px; margin: 16px auto 0; border-radius: 8px; image-rendering: pixelated; }
+#c-form button { white-space: nowrap; }
+#c-lista { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--linha); }
+#c-lista h3 { margin: 0 0 8px; }
+#c-lista p { margin: 8px 0 0; color: var(--fosco); font-size: .9rem; }
+#c-quem { margin: 0; padding: 0; list-style: none; text-align: left; }
+#c-quem li { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+#c-quem span { flex: 1; color: var(--fosco); text-align: right; }
+#c-quem .abriu { color: var(--luz); }
 #s-aviso { min-height: 1.5em; margin: 8px 0; }
 
 .colunas { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; }
@@ -79,7 +87,7 @@ aside { display: grid; gap: 36px; align-content: start; }
 .visitas[hidden] { display: none; }
 .visitas span { padding: 8px 16px; border: 1px solid var(--linha); border-radius: 99px; background: var(--mesa); color: var(--fosco); }
 .visitas b { color: var(--luz); }
-.visitas:not([hidden]) + footer { margin-top: 18px; }
+.visitas:not([hidden]) ~ footer { margin-top: 18px; }
 footer { margin-top: 48px; color: var(--fosco); font-size: .9rem; max-width: 70ch; }
 
 #palco { max-width: 1500px; }
