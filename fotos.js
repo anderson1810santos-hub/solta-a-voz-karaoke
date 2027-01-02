@@ -1,6 +1,6 @@
 "use strict";
 /* ---------- Mural: fotos tiradas enquanto a pessoa canta viram o fundo ---------- */
-// As fotos ficam só neste aparelho (IndexedDB). Nada é enviado para a internet.
+// As fotos ficam neste aparelho (IndexedDB). Só vão para a turma (turma.js) as de quem entrou em uma e disse que sim.
 const MAX_FOTOS = 40;
 const LEGENDAS = [
   "Cantor profissional", "Mandou mal", "Tem que melhorar", "Nasceu pro palco", "O chuveiro aprovou", "Os vizinhos ouviram",
@@ -9,6 +9,11 @@ const LEGENDAS = [
   "Canta melhor que dança", "Autógrafos na saída", "O microfone pediu férias", "Show lotado (de família)", "Ídolo da galera", "Talento em construção",
 ];
 let mural = []; // [{ id, url }]
+// O que aparece na tela: as daqui mais as da turma ({ nome, frase }). Com turma, as daqui não passam da metade.
+function galeria() {
+  const outras = typeof fotosDosOutros === "function" ? fotosDosOutros() : [];
+  return outras.length ? [...mural.slice(-Math.max(6 - outras.length, outras.length)), ...outras] : mural;
+}
 let sacola = [], frases = []; // o que falta sortear nesta rodada
 
 function bancoDeFotos(modo, acao) {
@@ -31,7 +36,7 @@ function embaralhar(lista) {
   return l;
 }
 function proximaFoto() {
-  if (!sacola.length) sacola = embaralhar(mural);
+  if (!sacola.length) sacola = embaralhar(galeria());
   return sacola.pop();
 }
 function proximaFrase() {
@@ -59,7 +64,7 @@ function porNoQuadro(q, foto) {
   if (!q || !foto || naFaixa().includes(String(foto.id))) return;
   q.dataset.foto = foto.id;
   const img = el("img", { src: foto.url, alt: "" });
-  const nova = el("figure", { className: "cartao" }, img, el("figcaption", { textContent: proximaFrase() }));
+  const nova = el("figure", { className: "cartao" }, img, el("figcaption", {}, ...(foto.nome ? [el("small", { textContent: foto.nome })] : []), el("span", { textContent: foto.frase || proximaFrase() })));
   img.decode().catch(() => {}).then(() => {
     const velhas = [...q.children];
     q.append(nova);
@@ -81,10 +86,11 @@ function trocarFundo(foto) {
   });
 }
 function montarMural() {
-  document.body.classList.toggle("com-mural", mural.length > 0);
+  const todasFotos = galeria();
+  document.body.classList.toggle("com-mural", todasFotos.length > 0);
   $("fotos-area").hidden = !mural.length;
-  $("fotos-aviso").textContent = mural.length === 1 ? "1 foto guardada só neste aparelho." : `${mural.length} fotos guardadas só neste aparelho.`;
-  const { onde, cabem } = medirLugares(), total = Math.min(mural.length, cabem);
+  $("fotos-aviso").textContent = mural.length === 1 ? "1 foto guardada neste aparelho." : `${mural.length} fotos guardadas neste aparelho.`;
+  const { onde, cabem } = medirLugares(), total = Math.min(todasFotos.length, cabem);
   if (quadros[0] && !onde.includes(quadros[0].parentElement)) { quadros.forEach((q) => q.remove()); quadros = []; }
   while (quadros.length > total) quadros.pop().remove();
   while (quadros.length < total) {
@@ -95,10 +101,21 @@ function montarMural() {
     quadros.push(q);
   }
   $("faixa").hidden = !$("faixa").children.length;
-  if (!mural.length || !$("mural").children.length) trocarFundo(mural.length ? sortear(mural) : null);
+  if (!todasFotos.length || !$("mural").children.length) trocarFundo(todasFotos.length ? sortear(todasFotos) : null);
+}
+// As fotos da turma mudaram: a que foi apagada sai da tela na hora.
+function atualizarMural() {
+  const tem = new Map(galeria().map((f) => [String(f.id), f]));
+  sacola = sacola.filter((f) => tem.has(String(f.id)));
+  for (const q of [...quadros]) if (q.dataset.foto && !tem.has(q.dataset.foto)) {
+    const outra = fotoForaDaFaixa();
+    if (outra) porNoQuadro(q, outra); else { q.remove(); quadros = quadros.filter((x) => x !== q); }
+  }
+  if ($("mural").children.length && !tem.has($("mural").dataset.foto)) trocarFundo(tem.size ? sortear([...tem.values()]) : null);
+  montarMural();
 }
 function fotoForaDaFaixa() {
-  for (let i = 0; i < mural.length * 2; i++) { const f = proximaFoto(); if (!naFaixa().includes(String(f.id))) return f; }
+  for (let i = galeria().length * 2; i > 0; i--) { const f = proximaFoto(); if (!naFaixa().includes(String(f.id))) return f; }
   return null;
 }
 async function guardarFoto(blob) {
@@ -116,6 +133,7 @@ async function guardarFoto(blob) {
   // A foto nova entra logo na faixa e no fundo.
   porNoQuadro(sortear(quadros), foto);
   trocarFundo(foto);
+  return foto.id;
 }
 
 function fotografar(s) {
@@ -128,7 +146,10 @@ function fotografar(s) {
   g.drawImage(v, (640 - w) / 2, (480 - h) / 2, w, h);
   c.toBlob((b) => {
     if (!b || !$("usar-fotos").checked) return;
-    guardarFoto(b).then(() => avisoFoto(mural.length === 1 ? "Foto tirada! É a primeira do mural." : `Foto tirada! Já são ${mural.length} no mural.`), (e) => avisoFoto(`Não consegui guardar a foto. (Erro: ${e?.name || "desconhecido"})`));
+    guardarFoto(b).then(async (id) => {
+      avisoFoto(mural.length === 1 ? "Foto tirada! É a primeira do mural." : `Foto tirada! Já são ${mural.length} no mural.`);
+      if (typeof fotoParaTurma === "function" && await fotoParaTurma(s, c, id).catch(() => false)) avisoFoto("Foto tirada e mostrada para a turma!");
+    }, (e) => avisoFoto(`Não consegui guardar a foto. (Erro: ${e?.name || "desconhecido"})`));
   }, "image/jpeg", 0.8);
   return true;
 }
@@ -143,17 +164,18 @@ setInterval(() => {
   esperaFoto = fotografar(show) ? 10 + Math.floor(Math.random() * 9) : 3;
 }, 1000);
 // A faixa troca um card por vez, em lugar e ordem aleatórios; o fundo muda mais devagar.
-setInterval(() => { if (!document.hidden && !show && mural.length > quadros.length) porNoQuadro(sortear(quadros), fotoForaDaFaixa()); }, 4000);
-setInterval(() => { if (!document.hidden && mural.length > 1) trocarFundo(sortear(mural)); }, 15000);
+setInterval(() => { if (!document.hidden && !show && galeria().length > quadros.length) porNoQuadro(sortear(quadros), fotoForaDaFaixa()); }, 4000);
+setInterval(() => { if (!document.hidden && galeria().length > 1) trocarFundo(sortear(galeria())); }, 15000);
 
 $("usar-fotos").checked = guardado.ler("usarFotos", true);
 $("usar-fotos").onchange = (e) => guardado.gravar("usarFotos", e.target.checked);
 $("fotos-apagar").onclick = async () => {
-  if (!confirm("Apagar todas as fotos do mural neste aparelho? Não dá para desfazer.")) return;
-  try { await bancoDeFotos("readwrite", (t) => t.clear()); } catch { $("fotos-aviso").textContent = "Não consegui apagar. Tente de novo."; return; }
+  const naTurma = typeof turma !== "undefined" && turma;
+  if (!confirm(`Apagar todas as fotos deste aparelho${naTurma ? " e as que ele mostrou para a turma" : ""}? Não dá para desfazer.`)) return;
+  try { if (naTurma) await apagarMinhasDaTurma(); await bancoDeFotos("readwrite", (t) => t.clear()); } catch { $("fotos-aviso").textContent = "Não consegui apagar. Tente de novo."; return; }
   mural.forEach((f) => URL.revokeObjectURL(f.url));
   mural = []; sacola = [];
-  montarMural();
+  atualizarMural();
 };
 addEventListener("resize", montarMural);
 new ResizeObserver(montarMural).observe($("busca").closest(".topo")); // o topo muda de altura quando a fonte carrega

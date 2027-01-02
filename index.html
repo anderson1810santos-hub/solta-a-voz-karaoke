@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
 
@@ -62,6 +62,20 @@
         <h2 id="t-ranking">Ranking</h2>
         <ol id="ranking" class="ranking"></ol>
       </section>
+      <section id="turma-area" aria-labelledby="t-turma" hidden>
+        <h2 id="t-turma">Turma</h2>
+        <p id="turma-aviso" role="status"></p>
+        <div class="botoes">
+          <button id="turma-fotos" type="button" hidden>Ver fotos da turma</button>
+          <button id="turma-convidar" type="button">Convidar para a turma</button>
+          <details>
+            <summary>Mais opções</summary>
+            <button id="turma-escolha" type="button">Mudar quem mostra fotos</button>
+            <button id="turma-codigo" type="button">Código deste aparelho</button>
+            <button id="turma-sair" type="button">Sair da turma</button>
+          </details>
+        </div>
+      </section>
       <section aria-labelledby="t-pasta">
         <h2 id="t-pasta">Cantar sem internet</h2>
         <p>Toca as músicas de uma pasta deste computador. Nada é enviado para a internet.</p>
@@ -88,7 +102,7 @@
   </div>
   <p id="visitas" class="visitas" aria-label="Visitas ao site" hidden></p>
   <p id="v-convite" class="dica" hidden>Você entrou por um convite pessoal: quem convidou vê quando o link é aberto.</p>
-  <footer>Vídeos do YouTube, dos respectivos canais. Letras da base aberta LRCLIB. O som do microfone e a imagem da câmera são analisados no seu aparelho. O som não é gravado. As fotos do mural ficam só neste aparelho, e você pode apagar quando quiser. As visitas são contadas sem nomes; só quem faz um convite pessoal vê que ele foi aberto.</footer>
+  <footer>Vídeos do YouTube, dos respectivos canais. Letras da base aberta LRCLIB. O som do microfone e a imagem da câmera são analisados no seu aparelho. O som não é gravado. As fotos do mural ficam só neste aparelho, e você pode apagar quando quiser. Quem entra em uma turma pelo link dela mostra nome, música e nota para a turma; as fotos, só se disser que sim. As visitas são contadas sem nomes; só quem faz um convite pessoal vê que ele foi aberto.</footer>
 </main>
 <div id="lado-esq" class="lateral" aria-hidden="true"></div>
 <div id="lado-dir" class="lateral" aria-hidden="true"></div>
@@ -137,7 +151,7 @@
       <label>Quem vai cantar? <input id="nome" maxlength="24" autocomplete="nickname" placeholder="Seu nome"></label>
       <label class="marca"><input id="usar-mic" type="checkbox" checked> Usar microfone e valer nota</label>
       <label class="marca"><input id="usar-camera" type="checkbox"> Usar câmera e ganhar bônus por dançar</label>
-      <label class="marca"><input id="usar-fotos" type="checkbox" checked> Tirar fotos para o mural (ficam só neste aparelho)</label>
+      <label class="marca"><input id="usar-fotos" type="checkbox" checked> <span id="rot-fotos">Tirar fotos para o mural (ficam só neste aparelho)</span></label>
       <label class="marca" id="op-letra"><input id="so-letra" type="checkbox"> Só a letra, sem vídeo</label>
       <button id="iniciar" class="principal" type="submit">Começar a cantar</button>
     </form>
@@ -168,6 +182,32 @@
   </div>
 </dialog>
 
+<dialog id="entrada" aria-labelledby="e-titulo">
+  <h2 id="e-titulo"></h2>
+  <p>Na turma, todos veem o ranking e o mural de fotos uns dos outros. Seu nome, a música e a nota aparecem para quem tem o link. Suas fotos só aparecem se você deixar: o app pergunta antes.</p>
+  <form method="dialog" class="acoes">
+    <button class="principal" value="sim">Entrar na turma</button>
+    <button value="nao">Cantar sem turma</button>
+  </form>
+</dialog>
+
+<dialog id="pergunta-fotos" aria-labelledby="pf-titulo">
+  <h2 id="pf-titulo"></h2>
+  <p>Enquanto você canta, algumas fotos vão para o mural que todos da turma veem, com o seu nome e uma frase divertida. Quem aparecer junto na câmera também sai na foto. Você pode apagar depois.</p>
+  <form method="dialog" class="acoes">
+    <button class="principal" value="sim">Mostrar para a turma</button>
+    <button value="nao">Não mostrar</button>
+  </form>
+  <p class="dica">Nos dois casos você canta e entra no ranking. A resposta vale para as próximas músicas; para mudar, abra Mais opções na área da turma.</p>
+</dialog>
+
+<dialog id="galeria" aria-labelledby="g-titulo">
+  <h2 id="g-titulo">Fotos da turma</h2>
+  <p id="g-aviso" role="status"></p>
+  <ul id="g-lista"></ul>
+  <div class="acoes"><button id="g-fechar" type="button">Fechar</button></div>
+</dialog>
+
 <dialog id="convite" aria-labelledby="s-titulo">
   <h2 id="s-titulo"></h2>
   <p>Quem abrir o link j&aacute; pode cantar. N&atilde;o precisa instalar nem criar conta.</p>
@@ -193,18 +233,19 @@
   </section>
 </dialog>
 
-<script src="songs.js?v=34"></script>
-<script src="sincronia.js?v=34"></script>
-<script src="palavras.js?v=34"></script>
-<script src="trechos.js?v=34"></script>
-<script src="score.js?v=34"></script>
-<script src="letra.js?v=34"></script>
-<script src="camera.js?v=34"></script>
-<script src="app.js?v=34"></script>
-<script src="extras.js?v=34"></script>
-<script src="offline.js?v=34"></script>
-<script src="fotos.js?v=34"></script>
-<script src="globo.js?v=34"></script>
-<script src="visitas.js?v=34"></script>
+<script src="songs.js?v=35"></script>
+<script src="sincronia.js?v=35"></script>
+<script src="palavras.js?v=35"></script>
+<script src="trechos.js?v=35"></script>
+<script src="score.js?v=35"></script>
+<script src="letra.js?v=35"></script>
+<script src="camera.js?v=35"></script>
+<script src="app.js?v=35"></script>
+<script src="extras.js?v=35"></script>
+<script src="offline.js?v=35"></script>
+<script src="fotos.js?v=35"></script>
+<script src="globo.js?v=35"></script>
+<script src="visitas.js?v=35"></script>
+<script src="turma.js?v=35"></script>
 </body>
 </html>

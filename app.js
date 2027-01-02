@@ -84,10 +84,11 @@ function mostrarCatalogo() {
 }
 
 function mostrarRanking() {
-  const r = guardado.ler("ranking", []);
+  const r = (typeof notasDaTurma === "function" && notasDaTurma()?.slice(0, 10)) || guardado.ler("ranking", []);
   $("ranking").replaceChildren(...(r.length ? r.map((x) => el("li", {},
     el("span", { className: "pts", textContent: x.nota }),
-    el("span", {}, x.nome, el("small", { textContent: x.titulo }))))
+    el("span", {}, x.nome, el("small", { textContent: x.titulo }),
+      ...(x.id && nuvem?.dono ? [el("button", { type: "button", className: "tirar", textContent: "Tirar", onclick: () => apagarNota(x) })] : []))))
     : [el("li", { className: "vazio", style: "display:block", textContent: "Ninguém cantou ainda. O primeiro lugar está livre!" })]));
   const total = guardado.ler("cantadas", 0);
   if (total) $("saudacao").textContent = total === 1
@@ -287,6 +288,8 @@ async function comecar(ev) {
   s.comecou = true;
   s.nome = $("nome").value.trim() || "Artista misterioso";
   guardado.gravar("nome", $("nome").value.trim());
+  if (typeof perguntarFotos === "function") await perguntarFotos(s);
+  if (show !== s) return;
   const soLetra = !s.m.local && ($("so-letra").checked || !s.m.videos.length);
   if ($("usar-mic").checked) await ligarMicrofone(s);
   if (show !== s) return;
@@ -475,6 +478,7 @@ function finalizar() {
     meta = recorde >= 0 && r.nota > recorde ? `Novo recorde nesta música! O anterior era ${recorde}.`
       : recorde >= 0 && r.nota < recorde ? `O recorde desta música é ${recorde}. Dá para buscar!`
       : !antes.length || r.nota > antes[0].nota ? "Você está em primeiro lugar no ranking!" : "";
+    meta = (typeof notaNaTurma === "function" && notaNaTurma(nome, m.titulo, r.nota)) || meta;
   } else {
     $("r-nota").textContent = "";
     $("r-frase").textContent = pontos ? "Cantou pouquinho! Fique pelo menos 20 segundos no palco para ganhar nota." : sortear(FRASES.semNota);

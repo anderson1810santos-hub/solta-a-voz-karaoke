@@ -28,14 +28,14 @@ Envie o endereço do site, ou `?musica=1001` no fim dele para abrir direto uma m
 - **Afinação (25%)**: firmeza das notas e proximidade dos semitons.
 - **Energia (15%)**: volume e variação da voz.
 
-O YouTube não fornece a melodia original, então a nota não compara você com o cantor. Use fone de ouvido para o microfone não captar a música. O áudio não é gravado nem enviado. Com a câmera ligada, o karaokê pode tirar fotos para o mural; elas ficam só no aparelho e podem ser apagadas na tela inicial.
+O YouTube não fornece a melodia original, então a nota não compara você com o cantor. Use fone de ouvido para o microfone não captar a música. O áudio não é gravado nem enviado. Com a câmera ligada, o karaokê pode tirar fotos para o mural; elas ficam só no aparelho e podem ser apagadas na tela inicial. Quem entra em uma turma pelo link dela divide o ranking, e as fotos só vão para o mural da turma se a pessoa disser que sim (`turma.js`, Firebase no plano grátis).
 
 ## Incluir músicas no catálogo
 
 Acrescente uma linha no fim da lista em `songs.js`. As frases ficam no mesmo arquivo.
 
 O tempo da letra de cada vídeo fica em `sincronia.js`. Se trocar o vídeo principal de uma música, apague ou refaça a linha dela nesse arquivo.
-Músicas adicionadas pela tela e o ranking ficam salvos só no aparelho de quem usa.
+Músicas adicionadas pela tela e o ranking ficam salvos só no aparelho de quem usa, a não ser em uma turma.
 
 ## Hospedar no GitHub Pages
 

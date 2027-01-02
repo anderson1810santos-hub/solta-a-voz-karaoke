@@ -290,3 +290,19 @@ html { overflow-x: hidden; scroll-padding-top: calc(var(--topo, 0px) + 16px); sc
   .g-dir { right: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .globo i { animation: none; opacity: .5; } }
+
+/* Turma: mural e ranking em comum. */
+.cartao figcaption { align-content: center; line-height: 1.05; }
+.cartao figcaption small { font: 800 .78rem/1.2 Figtree, system-ui, sans-serif; color: #a3124f; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cartao figcaption small + span { font-size: .86em; }
+#turma-area .botoes { display: grid; gap: 8px; margin-top: 12px; }
+#turma-area details button { display: block; width: 100%; margin-top: 8px; }
+#turma-area summary { padding: 8px 0; color: var(--fosco); cursor: pointer; }
+#turma-aviso { overflow-wrap: anywhere; }
+.ranking .tirar { min-height: 30px; margin-top: 4px; padding: 2px 10px; font-size: .82rem; }
+#entrada .acoes, #pergunta-fotos .acoes, #galeria .acoes { margin-top: 20px; }
+#galeria { width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; }
+#g-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; margin-top: 16px; }
+#g-lista li { display: grid; gap: 6px; align-content: start; }
+#g-lista img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; }
+#g-lista b { overflow-wrap: anywhere; }

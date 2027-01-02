@@ -102,8 +102,9 @@ function carregarQr() {
   });
 }
 
-let musicaDoConvite = null;
-function compartilhar(m) {
+let musicaDoConvite = null, turmaDoConvite = null;
+function compartilhar(m, daTurma = null) {
+  turmaDoConvite = daTurma;
   // Só as músicas do catálogo existem no aparelho de quem recebe o link.
   musicaDoConvite = m && CATALOGO.includes(m) ? m : null;
   mostrarConvite();
@@ -115,9 +116,9 @@ async function mostrarConvite(codigo) {
   const m = musicaDoConvite, partes = new URLSearchParams();
   if (m) partes.set("musica", m.codigo);
   if (codigo) partes.set("c", codigo);
-  const link = SITE + (partes.size ? "?" + partes : "");
-  const texto = m ? `Quero ver você cantar ${m.titulo} no karaokê Solta a Voz!` : "Vem cantar no karaokê Solta a Voz!";
-  $("s-titulo").textContent = m ? `Convide para cantar ${m.titulo}` : "Chame a turma para cantar";
+  const link = SITE + (partes.size ? "?" + partes : "") + (turmaDoConvite ? "#turma=" + turmaDoConvite.codigo : "");
+  const texto = m ? `Quero ver você cantar ${m.titulo} no karaokê Solta a Voz!` : turmaDoConvite ? `Entre na ${turmaDoConvite.nome} do karaokê Solta a Voz: ranking e mural de fotos em comum!` : "Vem cantar no karaokê Solta a Voz!";
+  $("s-titulo").textContent = turmaDoConvite ? `Convide para a ${turmaDoConvite.nome}` : m ? `Convide para cantar ${m.titulo}` : "Chame a turma para cantar";
   $("s-link").value = link;
   $("s-zap").href = "https://wa.me/?text=" + encodeURIComponent(texto + " " + link);
   $("s-aviso").textContent = "";
